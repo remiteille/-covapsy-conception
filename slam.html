@@ -33,7 +33,7 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--filet);disp
 <p class="gros" id="lect" aria-live="polite"></p>
 <div class="note" id="evt" aria-live="polite">Lancez la lecture : le scan courant s'ajoute à la carte à chaque pas.</div>
 </div></div>
-<figure><figcaption>Vue de dessus du circuit 46. Les points gris sont les mesures du lidar placées là où le SLAM pense qu'est la voiture ; les traits entre deux points de la trajectoire bleue marquent une fermeture de boucle. Le bouton « Optimiser » apparaît à la fin des deux tours. Dans le graphique du bas, la courbe rouge est l'erreur de l'odométrie seule et la courbe bleue celle du SLAM.
+<figure><figcaption>Vue de dessus du circuit 46. Les points gris sont les mesures du lidar placées là où le SLAM pense qu'est la voiture ; les traits entre deux points de la trajectoire bleue marquent une fermeture de boucle. Le bouton «&nbsp;Optimiser&nbsp;» apparaît à la fin des deux tours. Dans le graphique du bas, la courbe rouge est l'erreur de l'odométrie seule et la courbe bleue celle du SLAM.
 <span class="src" id="src46"></span></figcaption></figure>
 
 <details class="plus"><summary>Pour aller plus loin : la méthode, étape par étape</summary><div><div class="texte">
@@ -93,7 +93,7 @@ function dessiner(){
  var w=ce.width,h=ce.height,xm=50,xM=w-12,ytop=14,ybot=h-34,emax=Math.ceil(Math.max.apply(null,D.err_odo)/0.4)*0.4;
  cx2.clearRect(0,0,w,h);cx2.fillStyle="#fff";cx2.fillRect(0,0,w,h);cx2.font="15px serif";cx2.fillStyle="#555";
  for(var g=0;g<=4;g++){var v=emax*g/4,y=ybot-(ybot-ytop)*g/4;cx2.strokeStyle="#e5e2d6";cx2.lineWidth=1;cx2.beginPath();cx2.moveTo(xm,y);cx2.lineTo(xM,y);cx2.stroke();cx2.fillText(fr(v,1),8,y+5)}
- cx2.fillText("erreur (m)",60,12);cx2.fillText("scan n° (un nœud tous les 30 cm environ)",xM-290,h-6);
+ cx2.fillText("erreur (m)",60,12);cx2.fillText("scan n° (un nœud tous les 30 cm environ)",xM-290,12);
  var xe=function(i){return xm+i/(N-1)*(xM-xm)},ye=function(e){return ybot-e/emax*(ybot-ytop)};
  D.boucles.forEach(function(b){if(b[1]<=k){cx2.strokeStyle="rgba(154,138,90,.7)";cx2.lineWidth=1.5;cx2.beginPath();cx2.moveTo(xe(b[1]),ytop);cx2.lineTo(xe(b[1]),ybot);cx2.stroke()}});
  [[D.err_odo,"#7d5f5f"],[ERR(),"#4f6b84"]].forEach(function(a){cx2.beginPath();for(var i=0;i<=k;i++){var x=xe(i),y=ye(a[0][i]);i?cx2.lineTo(x,y):cx2.moveTo(x,y)}cx2.strokeStyle=a[1];cx2.lineWidth=2.5;cx2.stroke()});$("#opt").disabled=(k<N-1)||opt;
@@ -126,6 +126,6 @@ t+="<tr><td>106 (en direct, simulateur)</td><td class='n'>-</td><td class='n'>0,
   var a=el("text",{x:x+bw/2,y:y1-(y1-y0)*r[1]/m-4,"font-size":11,"text-anchor":"middle"},s);a.textContent=fr(r[1],2);
   var b=el("text",{x:x+bw*1.5+2,y:y1-(y1-y0)*r[2]/m-4,"font-size":11,"text-anchor":"middle"},s);b.textContent=fr(r[2],2)});
  var lg=el("text",{x:690,y:14,"font-size":12,"text-anchor":"end"},s);lg.textContent="bleu : SLAM, rouge : odométrie seule";
- var ln=el("text",{x:370,y:276,"font-size":12,fill:"#555","text-anchor":"middle"},s);ln.textContent="numéro du circuit";
+ var ln=el("text",{x:370,y:294,"font-size":12,fill:"#555","text-anchor":"middle"},s);ln.textContent="numéro du circuit";
 })();
 </script></main></body></html>

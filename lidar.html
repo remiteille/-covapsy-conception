@@ -53,11 +53,11 @@ function dessiner(){
  var ray=$("#rayons").checked;
  for(var k=0;k<57;k++){var p=P(s[k],TH[k]),o=P(0,0);if(ray)el("line",{x1:o[0],y1:o[1],x2:p[0],y2:p[1],stroke:"#bcd3e2","stroke-width":1},svg)}
  for(var k=0;k<57;k++){var p=P(s[k],TH[k]),plaf=s[k]>=4.999;el("circle",{cx:p[0],cy:p[1],r:3,fill:plaf?"#cfcfc4":"var(--acq)"},svg)}
- cible.forEach(function(c){if(c.k<0)return;var p=P(c.d,TH[c.k]);if(c.d>=4.999)return;el("circle",{cx:p[0],cy:p[1],r:6,fill:"#9a8a5a",stroke:"#5c5236"},svg);var t=el("text",{x:p[0]+8,y:p[1]-6,"font-size":13,"class":"v"},svg);t.textContent=fr(c.d,2)+" m"});
+ var poses=[];cible.forEach(function(c){if(c.k<0)return;var p=P(c.d,TH[c.k]);if(c.d>=4.999)return;el("circle",{cx:p[0],cy:p[1],r:6,fill:"#9a8a5a",stroke:"#5c5236"},svg);var g=p[0]<CX,x=p[0]+(g?-10:10),y=p[1]+4;for(var n=0;n<6&&poses.some(function(q){return Math.abs(q[0]-x)<56&&Math.abs(q[1]-y)<15});n++)y+=15;poses.push([x,y]);var t=el("text",{x:x,y:y,"font-size":13,"class":"v","text-anchor":g?"end":"start",stroke:"#fff","stroke-width":3,"paint-order":"stroke"},svg);t.textContent=fr(c.d,2)+" m"});
  // voiture 0,40 x 0,19 m, centre en (CX, CY)
  el("rect",{x:CX-0.095*S,y:CY-0.2*S,width:0.19*S,height:0.4*S,fill:"#fff",stroke:"#2a2a2a","stroke-width":2,rx:3},svg);
  el("circle",{cx:CX,cy:CY-LX*S,r:5,fill:"var(--acq)",stroke:"#fff"},svg);
- var cx2=el("text",{x:CX-52,y:CY-LX*S+14,"font-size":12,fill:"var(--acq)"},svg);cx2.textContent="lidar";
+ var cx2=el("text",{x:CX,y:CY+34,"font-size":12,fill:"var(--acq)","text-anchor":"middle",stroke:"#fff","stroke-width":3,"paint-order":"stroke"},svg);cx2.textContent="lidar";
  // distance d'arret
  var dd=v*v/(2*A)+v*T;
  el("circle",{cx:CX,cy:CY-LX*S,r:Math.min(dd,6)*S,fill:"rgba(125,95,95,.07)",stroke:"var(--act)","stroke-width":2.5},svg);
