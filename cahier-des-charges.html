@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cahier des charges : exigences, fonctions, tests</title>
+<link rel="stylesheet" href="css/site.css">
+<style>
+.liste-e{list-style:none;margin:0;padding:0;border:1px solid var(--filet)}
+.liste-e li button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--filet);border-radius:0;padding:.45rem .7rem;background:#fff}
+.liste-e li:last-child button{border-bottom:0}
+.liste-e li button[aria-pressed=true]{background:var(--encre);color:#fff}
+.liste-e .id{font-family:var(--mono);display:inline-block;width:2.2rem;font-weight:700}
+.cols{display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.1fr);gap:1.2rem;align-items:start}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+.fam{display:flex;flex-direction:column;gap:.3rem;margin-top:.5rem}
+.fam div{border:1px solid var(--filet);padding:.3rem .6rem;background:#fff;font-size:.93rem;transition:background .25s,border-color .25s,opacity .25s}
+.fam div.on{background:#fff4d6;border-color:#b58900}
+.fam div.off{opacity:.45}
+.fam .nb{font-family:var(--mono);color:var(--gris)}
+#verdict{font-family:var(--mono);font-size:1rem;margin:.3rem 0}
+.conf{color:var(--ok);font-weight:700}.nconf{color:var(--ko);font-weight:700}
+</style></head>
+<body><main>
+<p class="ac">AC31.01 &middot; cahier des charges</p>
+<h1>Cahier des charges : de l'exigence à la fonction et au test</h1>
+<div class="voir"><strong class="t">Ce qu'on va voir</strong><p>Un cahier des charges, c'est le règlement d'un concours transformé en liste de choses que la voiture doit savoir faire. Ici il y en a huit. Pour chacune, le schéma montre quelles pièces ou fonctions de la voiture y répondent (mesurer, décider, faire avancer...) et quels essais permettront de vérifier que c'est bien le cas. Un curseur permet aussi de voir si une voiture rentre dans les dimensions autorisées.</p></div>
+<div class="texte">
+<p>Le règlement des Rencontres impose peu de choses, mais elles sont strictes : un gabarit, une batterie, un départ et un arrêt à distance, un circuit inconnu. Nous en avons tiré neuf exigences, E1 à E9 (E9, le temps de calcul, est venue après le choix du réseau de neurones). Chaque exigence doit être portée par au moins une fonction de l'analyse fonctionnelle et vérifiée par au moins un test.</p>
+<p><strong>Cliquez sur une exigence</strong> (ou utilisez les flèches et la touche Entrée) : les fonctions qui y répondent et les familles du plan de tests s'allument.</p>
+</div>
+
+<div class="cols">
+<div>
+<ul class="liste-e" id="liste-e" aria-label="Exigences"></ul>
+</div>
+<div>
+<svg id="sch" viewBox="0 0 440 400" width="100%" role="img" aria-label="Fonctions de l'analyse fonctionnelle" class="zone-svg"></svg>
+</div>
+</div>
+<figure><figcaption><span id="legende-e">Choisissez une exigence.</span><span class="src">Source : analyse fonctionnelle du projet (docs/01_architecture.md, docs/02_materiel.md) ; exigences du cahier des charges.</span></figcaption></figure>
+
+<h2>Familles de tests liées</h2>
+<div class="texte"><p>Le plan de tests de la voiture réelle (Raspberry Pi 5) contient 51 tests répartis en 9 familles. Les tests ne sont pas encore faits : la colonne de statut est vide. Un compteur indique le nombre de tests de chaque famille ; la famille G (caméra) ne répond à aucune exigence, la caméra n'étant pas utilisée.</p></div>
+<div class="fam" id="fam"></div>
+<p class="note" id="note-tests"></p>
+<figure><figcaption>Familles de tests du plan de la voiture réelle.<span class="src">Source : docs/livrables/Plan_de_tests_voiture_reelle_Pi5.xlsx, feuille « Tests » (data/tests.js).</span></figcaption></figure>
+
+<h2>Gabarit imposé</h2>
+<div class="texte"><p>Le règlement donne une longueur de 400 à 480 mm, une largeur de 160 à 190 mm et une hauteur de 115 à 190 mm (mât de caméra jusqu'à 400 mm au plus). Déplacez les curseurs : le schéma est conforme tant que les trois cotes sont dans leur intervalle.</p></div>
+<div class="commandes">
+<label>Longueur L <input type="range" id="gL" min="360" max="520" step="1" value="440" aria-describedby="verdict"> <span class="val" id="vL"></span></label>
+<label>Largeur l <input type="range" id="gl" min="130" max="220" step="1" value="175"> <span class="val" id="vl"></span></label>
+<label>Hauteur h <input type="range" id="gh" min="90" max="230" step="1" value="150"> <span class="val" id="vh"></span></label>
+</div>
+<div id="verdict" aria-live="polite"></div>
+<div class="zone-svg"><svg id="gab" viewBox="0 0 760 330" width="100%" style="max-width:860px" role="img" aria-label="Vue de dessus et vue de côté du gabarit"></svg></div>
+<figure>
+<figcaption>Les zones grisées sont les valeurs refusées. Les valeurs de départ (440, 175, 150 mm) sont au milieu des intervalles, ce ne sont pas les mesures de notre voiture : elles restent à relever sur la voiture montée.<span class="src">Source : règlement des Rencontres de robotique GEII BUT 1-2-3, 2025, article 1 (BUT3).</span></figcaption></figure>
+<details class="plus"><summary>Pour aller plus loin : le schéma d'origine du règlement</summary><div><figure><img src="medias/reglement_gabarit.jpg" alt="Schéma du règlement : voiture vue de côté avec hauteur entre 115 et 190 mm, longueur entre 400 et 480 mm, largeur entre 160 et 190 mm, surface arrière minimum 150 mm sur 110 mm" width="800">
+<figcaption>Le schéma original du règlement.<span class="src">Source : règlement des Rencontres de robotique GEII BUT 1-2-3, 2025.</span></figcaption></figure></div></details>
+</main>
+<script src="data/tests.js"></script><script src="js/glossaire_data.js"></script><script src="js/common.js"></script>
+<script>
+var E=[
+ ["E1","Boucler seule un circuit inconnu le plus vite possible (2 tours en moins de 120 s)",["FP1","FP2","FP3","FP4","FP5","FP6"],["B","D","E","I"]],
+ ["E2","Rester sur la piste sans toucher les bordures",["FP1","FP3","FP4","FP6"],["B","C","I"]],
+ ["E3","Cohabiter avec les autres voitures",["FP1","FP3","FP5"],["B","E","I"]],
+ ["E4","Respecter le gabarit et l'aspect imposés",["FP5","FP6"],[]],
+ ["E5","S'alimenter sur l'énergie imposée (NiMH 7,2 V, 5000 mAh au plus)",["FA","FP5"],["A","D"]],
+ ["E6","Se dégager seule d'un blocage (moins de 10 s, marche arrière)",["FP1","FP3","FP4","FP5"],["C","D","F"]],
+ ["E7","Ne pas dépendre du tracé",["FP1","FP3"],["B","I"]],
+ ["E8","Démarrer et s'arrêter à distance",["FP4","FP7"],["A","H"]],
+ ["E9","Décider en moins de 128 ms",["FP3"],["A"]]];
+var FN=[["FP1","Acquisition des distances","acq","Lidar RPLIDAR C1, sonar arrière"],["FP2","Captage de la rotation","acq","Fourche optique sur la roue"],["FP3","Traitement et décision","trait","Raspberry Pi 5 : FTG + réseau"],["FP4","Commande des actionneurs","cmd","Nucleo-G431KB"],["FP5","Propulsion","act","Moteur et variateur TT-02"],["FP6","Direction","act","Servo HerkuleX, braquage 20°"],["FP7","Communication","trait","Signal de départ et d'arrêt"],["FA","Alimentation","nrj","NiMH 7,2 V, régulateur 5 V 5 A"]];
+var COUL={acq:"var(--acq)",trait:"var(--trait)",cmd:"var(--cmd)",act:"var(--act)",nrj:"var(--nrj)"};
+var sel=-1;
+var ul=$("#liste-e");
+E.forEach(function(e,i){var li=document.createElement("li"),b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed","false");b.innerHTML='<span class="id">'+e[0]+'</span>'+e[1];b.onclick=function(){choisir(i)};li.appendChild(b);ul.appendChild(li)});
+// schema des fonctions
+var sch=$("#sch"),boites={};
+FN.forEach(function(f,i){var col=i%2,row=Math.floor(i/2),x=10+col*215,y=10+row*95;
+ var g=el("g",{},sch);var r=el("rect",{x:x,y:y,width:205,height:82,fill:"#fff",stroke:COUL[f[2]],"stroke-width":2,rx:2},g);
+ var t=el("text",{x:x+10,y:y+24,"font-size":16,"font-weight":700,fill:COUL[f[2]]},g);t.textContent=f[0];
+ var t2=el("text",{x:x+10,y:y+46,"font-size":15,fill:"#2a2a2a"},g);t2.textContent=f[1];
+ var t3=el("text",{x:x+10,y:y+68,"font-size":13,fill:"#6a6a64"},g);t3.textContent=f[3];
+ boites[f[0]]={r:r,g:g}});
+var famEl=$("#fam");var cats={};
+TESTS.forEach(function(c){var k=c.categorie.charAt(0);cats[k]=c;var d=document.createElement("div");d.innerHTML='<strong>'+c.categorie.replace(/^([A-Z])\. /,"$1. ")+'</strong> <span class="nb">'+c.tests.length+' tests</span>';famEl.appendChild(d);c.el=d});
+function choisir(i){
+ sel=i;var e=E[i];
+ Array.prototype.forEach.call(ul.querySelectorAll("button"),function(b,j){b.setAttribute("aria-pressed",j===i?"true":"false")});
+ FN.forEach(function(f){var on=e[2].indexOf(f[0])>=0;var b=boites[f[0]];b.r.setAttribute("fill",on?"#fff4d6":"#fff");b.r.setAttribute("stroke-width",on?4:1.5);b.g.setAttribute("opacity",on?1:.35)});
+ var n=0,ids=[];Object.keys(cats).forEach(function(k){var on=e[3].indexOf(k)>=0;cats[k].el.className=on?"on":"off";if(on){n+=cats[k].tests.length}});
+ $("#legende-e").textContent=e[0]+" : "+e[1]+". Fonctions : "+e[2].join(", ")+". "+(e[3].length?"Familles de tests : "+e[3].join(", ")+" ("+n+" tests).":"Aucune famille du plan de tests : cette exigence se vérifie par une mesure directe de la voiture.");
+ $("#note-tests").textContent=e[3].length?e[0]+" est vérifiée par "+n+" des 51 tests (certains tests peuvent servir à plusieurs exigences).":e[0]+" n'a pas de test dans le plan : le gabarit se contrôle au mètre ruban et au gabarit de l'homologation statique.";
+}
+ul.addEventListener("keydown",function(ev){if(ev.key==="ArrowDown"||ev.key==="ArrowUp"){ev.preventDefault();var b=ul.querySelectorAll("button");var j=Math.max(0,Math.min(7,(sel<0?0:sel)+(ev.key==="ArrowDown"?1:-1)));b[j].focus();choisir(j)}});
+choisir(0);
+// gabarit
+var svg=$("#gab");
+var LIM={L:[400,480],l:[160,190],h:[115,190]};
+function dessiner(){
+ var L=+$("#gL").value,l=+$("#gl").value,h=+$("#gh").value;
+ $("#vL").textContent=L+" mm";$("#vl").textContent=l+" mm";$("#vh").textContent=h+" mm";
+ var oks={L:L>=400&&L<=480,l:l>=160&&l<=190,h:h>=115&&h<=190};
+ var all=oks.L&&oks.l&&oks.h;
+ $("#verdict").innerHTML=all?'<span class="conf">CONFORME</span> : les trois cotes sont dans le règlement.':'<span class="nconf">NON CONFORME</span> : '+[oks.L?"":"longueur "+(L<400?"trop courte":"trop longue"),oks.l?"":"largeur "+(l<160?"trop faible":"trop grande"),oks.h?"":"hauteur "+(h<115?"trop faible":"trop grande")].filter(Boolean).join(", ")+".";
+ svg.innerHTML="";var s=0.9;
+ // vue de dessus : origine (40,40), x = longueur, y = largeur (centree)
+ var ox=40,cy=95;
+ function zone(x0,y0,w,hh){el("rect",{x:x0,y:y0,width:Math.max(w,0),height:Math.max(hh,0),fill:"#e4e1d6"},svg)}
+ var t=el("text",{x:ox,y:22,"font-size":15,"font-weight":600},svg);t.textContent="Vue de dessus (L × l)";
+ // bande interdite longueur : au-dela de 480 et en-deca de 400 (reperes)
+ el("line",{x1:ox+400*s*0.5,y1:30,x2:ox+400*s*0.5,y2:165,stroke:"#9d9a8c","stroke-dasharray":"4 3"},svg);
+ el("line",{x1:ox+480*s*0.5,y1:30,x2:ox+480*s*0.5,y2:165,stroke:"#9d9a8c","stroke-dasharray":"4 3"},svg);
+ var k=0.45;
+ el("rect",{x:ox,y:cy-l*k/2,width:L*k,height:l*k,fill:all?"#e1eddc":"#f3dcdc",stroke:all?"var(--ok)":"var(--ko)","stroke-width":2.5},svg);
+ // roues
+ [0.15,0.8].forEach(function(p){[-1,1].forEach(function(sg){el("rect",{x:ox+L*k*p-12,y:cy+sg*l*k/2-(sg>0?0:6),width:24,height:6,fill:"#444"},svg)})});
+ el("circle",{cx:ox+L*k*0.7,cy:cy,r:9,fill:"var(--acq)"},svg);
+ var a=el("text",{x:ox+L*k*0.7+13,y:cy+4,"font-size":12,fill:"var(--acq)"},svg);a.textContent="lidar";
+ var tl=el("text",{x:ox+L*k/2,y:cy+l*k/2+22,"font-size":14,"text-anchor":"middle"},svg);tl.setAttribute("class","v");tl.textContent="L = "+L+" mm [400 ; 480]";tl.setAttribute("fill",oks.L?"#2a2a2a":"#a23b3b");
+ var tw=el("text",{x:ox+L*k+10,y:cy+4,"font-size":14},svg);tw.textContent="l = "+l+" mm [160 ; 190]";tw.setAttribute("fill",oks.l?"#2a2a2a":"#a23b3b");
+ // vue de cote : y sol = 300
+ var gy=300;
+ var t2=el("text",{x:ox,y:195,"font-size":15,"font-weight":600},svg);t2.textContent="Vue de côté (L × h)";
+ el("line",{x1:ox-10,y1:gy,x2:ox+520*k+30,y2:gy,stroke:"#444","stroke-width":2},svg);
+ // zone h interdite : < 115 et > 190 : reperes
+ el("line",{x1:ox-10,y1:gy-115*k,x2:ox+520*k+30,y2:gy-115*k,stroke:"#9d9a8c","stroke-dasharray":"4 3"},svg);
+ el("line",{x1:ox-10,y1:gy-190*k,x2:ox+520*k+30,y2:gy-190*k,stroke:"#9d9a8c","stroke-dasharray":"4 3"},svg);
+ var m1=el("text",{x:ox+520*k+34,y:gy-115*k+4,"font-size":12,fill:"#6a6a64"},svg);m1.textContent="115";
+ var m2=el("text",{x:ox+520*k+34,y:gy-190*k+4,"font-size":12,fill:"#6a6a64"},svg);m2.textContent="190";
+ el("rect",{x:ox,y:gy-h*k,width:L*k,height:h*k-14*k,fill:all?"#e1eddc":"#f3dcdc",stroke:all?"var(--ok)":"var(--ko)","stroke-width":2.5,rx:6},svg);
+ [0.15,0.8].forEach(function(p){el("circle",{cx:ox+L*k*p,cy:gy-14*k*1.6,r:14*k*1.6,fill:"#444"},svg)});
+ var th=el("text",{x:ox+L*k/2,y:gy-h*k/2,"font-size":14,"text-anchor":"middle"},svg);th.textContent="h = "+h+" mm [115 ; 190]";th.setAttribute("fill",oks.h?"#2a2a2a":"#a23b3b");
+ // annotation main
+ var an=el("text",{x:520,y:230,"font-size":14,"font-style":"italic",fill:"#555"},svg);an.textContent="mât de caméra : 400 mm au plus";
+ el("path",{d:"M 590 238 Q 600 262 560 270",fill:"none",stroke:"#555","marker-end":"url(#fl)"},svg);
+ var defs=el("defs",{},svg);var mk=el("marker",{id:"fl",markerWidth:8,markerHeight:8,refX:6,refY:3,orient:"auto"},defs);el("path",{d:"M0,0 L6,3 L0,6 z",fill:"#555"},mk);
+}
+["gL","gl","gh"].forEach(function(i){$("#"+i).addEventListener("input",dessiner)});dessiner();
+</script></body></html>

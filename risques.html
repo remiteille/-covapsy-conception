@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Risques et dérisquage</title>
+<link rel="stylesheet" href="css/site.css">
+<style>
+.cols{display:grid;grid-template-columns:minmax(300px,520px) 1fr;gap:1.2rem;align-items:start}@media (max-width:900px){.cols{grid-template-columns:1fr}}
+.detail{border:1px solid var(--filet);background:#fff;padding:.7rem 1rem;min-height:14rem}
+.detail h3{margin-top:0}.detail dt{font-weight:600;margin-top:.5rem}.detail dd{margin:0}
+.st{font-family:var(--mono);font-size:.85rem;padding:.05rem .4rem;border:1px solid;border-radius:2px}
+.st.couvert{color:var(--ok)}.st.partiellement{color:#8a6d00}.st.ouvert{color:var(--ko)}
+tr.cl{cursor:pointer}tr.cl:hover,tr.cl:focus-visible{background:var(--fond2)}tr.cl.sel{background:#fff4d6}
+.frise{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.frise button{flex:1 1 150px;text-align:left;padding:.5rem .6rem;border-radius:2px;line-height:1.3}
+.frise button small{display:block;color:inherit;opacity:.75}
+.frise button[aria-pressed=true]{background:var(--encre);color:#fff}
+</style></head>
+<body><main>
+<p class="ac">AC31.02 &middot; dérisquage</p>
+<h1>Risques et dérisquage</h1>
+<div class="voir"><strong class="t">Ce qu'on va voir</strong><p>Un risque est une chose qui pourrait mal tourner le jour de la course : un capteur perturbé, une pièce cassée, un ordinateur qui redémarre. Pour chacun, nous avons estimé la chance que cela arrive et la gravité si cela arrive, prévu une parade, puis cherché un essai qui permet de le vérifier à l'avance. C'est ce qu'on appelle dérisquer. Cliquez sur un risque pour voir ce que nous avons prévu.</p></div>
+<div class="texte">
+<p>Nous avons listé dix risques techniques, noté chacun de 1 à 4 en probabilité et en gravité, puis cherché pour chacun une parade et un essai qui permet de la vérifier avant la course. Quatre risques sont couverts, deux le sont en partie et quatre restent ouverts : ceux-là attendent la voiture réelle. Les notes sont aussi dans <code>data/risques.json</code>.</p>
+</div>
+<h2>Matrice probabilité × gravité</h2>
+<div class="cols">
+<div class="zone-svg"><svg id="mat" viewBox="0 0 520 470" width="100%" role="group" aria-label="Matrice des risques"></svg></div>
+<div class="detail" id="detail" aria-live="polite"><p>Cliquez sur un risque de la matrice ou du tableau : parade, statut et essai de dérisquage s'affichent ici.</p></div>
+</div>
+<figure><figcaption>Probabilité en abscisse, gravité en ordonnée ; la couleur de fond est la criticité (probabilité × gravité). Les cases les plus foncées sont à traiter en premier.
+<span class="src">Source : data/risques.json (notes du dossier de conception).</span></figcaption></figure>
+
+<h2>Registre des risques</h2>
+<table id="reg"><thead><tr><th>Risque</th><th class="n">P</th><th class="n">G</th><th class="n">P×G</th><th>Statut</th></tr></thead><tbody></tbody></table>
+
+<h2>Frise du dérisquage</h2>
+<div class="texte"><p>Chaque étape retire une incertitude avant la suivante. Cliquez sur une étape pour voir ce qu'elle a montré et quels risques elle traite.</p></div>
+<div class="frise" id="frise" role="group" aria-label="Étapes du dérisquage"></div>
+<div class="detail" id="etape" style="min-height:7rem" aria-live="polite"></div>
+
+<h2>Grand test : quatre pilotes sur 93 essais</h2>
+<div class="texte"><p>Le grand test fait rouler chaque pilote sur 30 circuits générés qu'il n'a jamais vus plus le circuit officiel, trois essais par circuit, soit 93 essais dans le simulateur 2D. Un essai est réussi si la voiture finit le parcours.</p></div>
+<div class="zone-svg"><svg id="gt" viewBox="0 0 900 300" width="100%" style="min-width:700px" role="img" aria-label="Essais réussis, contacts par essai et vitesse moyenne des quatre pilotes"></svg></div>
+<figure><figcaption>Le pilote hybride est le seul à réussir les 93 essais ; il touche en moyenne 0,57 fois par essai, contre 0,81 pour Follow The Gap seul qui roule moins vite (0,78 m/s contre 0,91 m/s). Le réseau seul entraîné en 2D va plus vite mais touche près de quatre fois plus. L'ancien réseau entraîné dans Webots sans Follow The Gap échoue 17 fois.
+<span class="src">Source : ia/grand_test_hybride.json (hybride_best), ia/grand_test_ftg.json (algorithme et 2d_derniere), ia/grand_test.json (webots, 2d_derniere), via data/grand_test.js.</span></figcaption></figure>
+<div class="note aveu">Ce test est fait en simulation. Il ne dit rien du lidar C1 réel, de la batterie ni de la chaleur du Pi : c'est ce que couvre le plan de 51 tests de la voiture réelle, qui n'est pas encore passé.</div>
+<script src="data/risques.js"></script><script src="data/grand_test.js"></script><script src="data/tests.js"></script><script src="js/glossaire_data.js"></script><script src="js/common.js"></script>
+<script>
+var R=RISQUES.risques,sel=null;
+var svg=$("#mat"),cx0=80,cy0=20,cs=100;
+function coul(c){return c>=12?"#e2b4a8":c>=8?"#efcfae":c>=5?"#f4e4bf":c>=3?"#f4eed2":"#efefe0"}
+function stcls(s){return s.indexOf("partiel")===0?"partiellement":s}
+function matrice(){
+ svg.innerHTML="";
+ for(var p=1;p<=4;p++)for(var g=1;g<=4;g++){el("rect",{x:cx0+(p-1)*cs,y:cy0+(4-g)*cs,width:cs,height:cs,fill:coul(p*g),stroke:"#fff","stroke-width":2},svg);var t=el("text",{x:cx0+p*cs-5,y:cy0+(4-g)*cs+15,"font-size":11,"text-anchor":"end",fill:"#8a877b"},svg);t.textContent=p*g}
+ for(var i=1;i<=4;i++){var a=el("text",{x:cx0+(i-1)*cs+cs/2,y:cy0+4*cs+20,"font-size":13,"text-anchor":"middle"},svg);a.textContent=i+" "+RISQUES.echelle.probabilite[i];var b=el("text",{x:cx0-8,y:cy0+(4-i)*cs+cs/2+4,"font-size":13,"text-anchor":"end"},svg);b.textContent=i}
+ var xt=el("text",{x:cx0+2*cs,y:cy0+4*cs+42,"font-size":14,"text-anchor":"middle","font-weight":600},svg);xt.textContent="probabilité";
+ var yt=el("text",{x:14,y:cy0+2*cs,"font-size":14,"text-anchor":"middle","font-weight":600,transform:"rotate(-90 14 "+(cy0+2*cs)+")"},svg);yt.textContent="gravité";
+ var groupes={};R.forEach(function(r){var k=r.probabilite+"-"+r.gravite;(groupes[k]=groupes[k]||[]).push(r)});
+ Object.keys(groupes).forEach(function(k){var L=groupes[k],pg=k.split("-"),bx=cx0+(pg[0]-1)*cs,by=cy0+(4-pg[1])*cs;
+  L.forEach(function(r,i){var x=bx+8+(i%2)*46,y=by+26+Math.floor(i/2)*34;
+   var g=el("g",{tabindex:0,role:"button","aria-label":r.id+" : "+r.titre,style:"cursor:pointer"},svg);
+   el("rect",{x:x,y:y,width:42,height:28,rx:2,fill:sel===r.id?"#2a2a2a":"#fff",stroke:"#2a2a2a","stroke-width":sel===r.id?3:1.2},g);
+   var t=el("text",{x:x+21,y:y+19,"font-size":14,"font-weight":700,"text-anchor":"middle",fill:sel===r.id?"#fff":"#2a2a2a"},g);t.textContent=r.id;
+   g.addEventListener("click",function(){choisir(r.id)});g.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();choisir(r.id)}})})});
+}
+var tb=$("#reg tbody");
+R.forEach(function(r){var tr=document.createElement("tr");tr.className="cl";tr.tabIndex=0;tr.dataset.id=r.id;tr.innerHTML="<td><strong>"+r.id+"</strong> "+r.titre+"</td><td class='n'>"+r.probabilite+"</td><td class='n'>"+r.gravite+"</td><td class='n'>"+r.criticite+"</td><td><span class='st "+stcls(r.statut)+"'>"+r.statut+"</span></td>";
+ tr.onclick=function(){choisir(r.id)};tr.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();choisir(r.id)}};tb.appendChild(tr)});
+function choisir(id){sel=id;var r=R.filter(function(x){return x.id===id})[0];
+ $("#detail").innerHTML="<h3>"+r.id+" : "+r.titre+"</h3><p><span class='st "+stcls(r.statut)+"'>"+r.statut+"</span> &nbsp; probabilité "+r.probabilite+" ("+RISQUES.echelle.probabilite[r.probabilite]+"), gravité "+r.gravite+", criticité "+r.criticite+"</p><dl><dt>Parade</dt><dd>"+r.parade+"</dd><dt>Essai de dérisquage associé</dt><dd>"+r.essai+"</dd><dt>Exigences touchées</dt><dd>"+r.exigences.join(", ")+"</dd></dl>";
+ Array.prototype.forEach.call(tb.children,function(tr){tr.className="cl"+(tr.dataset.id===id?" sel":"")});matrice()}
+matrice();choisir("R1");
+// frise
+var ET=[
+ ["Simulateur 2D","32 voitures en parallèle","Circuits aléatoires, 32 voitures, lidar accéléré. A permis d'entraîner et de choisir l'architecture hybride (Follow The Gap + réseau). Limite : un modèle simplifié de la voiture.","R1 (en partie), R2 (bruit simulé)"],
+ ["Webots","physique réaliste, 3 voitures","Entraînement sur un simulateur 3D avec la vraie forme de piste et de voiture, un nouveau circuit toutes les 240 s. Les contacts par essai passent de 21,10 (circuits 0 à 9) à 4,53 (10 derniers circuits). Limite : le lidar simulé est un A2, pas notre C1.","R1, R8 (à comparer)"],
+ ["Grand test","30 circuits inédits + officiel","93 essais sur des circuits jamais vus : l'hybride réussit 93 sur 93. Il vérifie qu'on ne dépend pas du tracé.","R1, exigence E7"],
+ ["SLAM MATLAB","carte et localisation","Vérifie que les scans lidar suffisent à reconstruire le circuit. Erreur moyenne de 0,13 m (circuit 46) à 2,18 m (circuit 45) ; point faible dans les longs couloirs.","R2, R8 (qualité des scans)"],
+ ["Plan de tests Pi 5","51 tests, voiture réelle","Neuf familles de tests : alimentation, lidar, direction, propulsion, châssis, sonar, caméra, liaisons, stratégie. Pas encore passés : ils fermeront R2, R4, R6, R7 et R8.","R2, R4, R6, R7, R8"]];
+var fr_=$("#frise");ET.forEach(function(e,i){var b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed","false");b.innerHTML="<strong>"+(i+1)+". "+e[0]+"</strong><small>"+e[1]+"</small>";b.onclick=function(){Array.prototype.forEach.call(fr_.children,function(c,j){c.setAttribute("aria-pressed",j===i?"true":"false")});$("#etape").innerHTML="<h3>"+e[0]+"</h3><p>"+e[2]+"</p><p><strong>Risques traités :</strong> "+e[3]+"</p>"};fr_.appendChild(b)});
+fr_.children[0].click();
+// grand test
+(function(){var G=window.GRAND_TEST,s=$("#gt");
+ var P=[["Hybride (FTG + réseau)",G.hybride_best.r,"#2a2a2a"],["Follow The Gap seul",G.algorithme.r,"#7d7a6e"],["Réseau seul, entraîné en 2D",G["2d_derniere"].r,"#8fa9bb"],["Réseau seul, Webots (ancien)",G.webots.r,"#c9c5b5"]];
+ var M=[["Essais réussis sur 93",function(r){return +r.essais_reussis.split("/")[0]},93,function(v){return v+"/93"}],["Contacts par essai",function(r){return r.contacts_par_essai},5,function(v){return fr(v,2)}],["Vitesse moyenne (m/s)",function(r){return r.vitesse_moy},1.5,function(v){return fr(v,2)}]];
+ M.forEach(function(m,j){var x0=20+j*300;var t=el("text",{x:x0,y:18,"font-size":14,"font-weight":700},s);t.textContent=m[0];
+  P.forEach(function(p,i){var v=m[1](p[1]),y=34+i*60,w=v/m[2]*200;el("rect",{x:x0,y:y,width:w,height:24,fill:p[2]},s);var a=el("text",{x:x0+w+6,y:y+17,"font-size":14,"class":"v"},s);a.textContent=m[3](v);
+   if(j===0){var l=el("text",{x:x0,y:y+42,"font-size":12.5,fill:"#444"},s);l.textContent=p[0]}})});
+})();
+</script></main></body></html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Follow The Gap, pas à pas</title>
+<link rel="stylesheet" href="css/site.css">
+<style>.cols{display:grid;grid-template-columns:minmax(300px,660px) 1fr;gap:1.2rem;align-items:start}@media (max-width:960px){.cols{grid-template-columns:1fr}}
+.etapes{display:flex;flex-wrap:wrap;gap:.3rem}.etapes button{padding:.3rem .6rem}
+.res{border:1px solid var(--filet);background:#fff;padding:.5rem .8rem;margin-top:.8rem;font-size:.95rem}
+.barre{height:14px;background:var(--fond2);position:relative;margin:.2rem 0 .5rem;border:1px solid var(--filet)}.barre i{position:absolute;left:0;top:0;bottom:0;background:var(--cmd)}</style></head>
+<body><main>
+<p class="ac">AC31.03 &middot; conception de la décision</p>
+<h1>Follow The Gap, pas à pas</h1>
+<div class="voir"><strong class="t">Ce qu'on va voir</strong><p>C'est la méthode d'un piéton dans une foule : on regarde où il y a le plus de place devant soi, et on y va, en se tenant un peu à l'écart de ceux qu'on frôle. La voiture fait la même chose avec les distances du lidar : elle repère la direction la plus dégagée, tourne les roues vers elle et règle sa vitesse selon la place disponible. Utilisez les boutons pour suivre les cinq étapes sur une vraie situation de conduite.</p></div>
+<div class="texte">
+<p>Follow The Gap est l'algorithme de base du pilote. Il n'apprend rien : à partir des 57 distances du lidar, il choisit une direction et une vitesse en cinq étapes. Notre version (<code>ia/ftg.py</code>) gonfle chaque obstacle d'un rayon égal à la demi-largeur de la voiture plus une marge, puis vise le faisceau qui va le plus loin. Le calcul de cette page est écrit en JavaScript avec les mêmes formules et les mêmes paramètres que le fichier Python.</p>
+</div>
+<div class="commandes">
+<label>Situation <select id="sit"></select></label>
+<span class="etapes" id="etapes" role="group" aria-label="Étapes"></span>
+<button type="button" id="prec">Étape précédente</button><button type="button" id="suiv">Étape suivante</button>
+</div>
+<div class="cols">
+<div><div class="zone-svg"><svg id="haut" viewBox="0 0 700 680" width="100%" role="img" aria-label="Vue de dessus du scan et de la décision de Follow The Gap"></svg></div></div>
+<div>
+<h3 id="titre-e"></h3><p id="texte-e"></p>
+<div class="zone-svg"><svg id="courbe" viewBox="0 0 440 250" width="100%" role="img" aria-label="Distances en fonction de l'angle du faisceau"></svg></div>
+<div class="res" id="res" aria-live="polite"></div>
+</div></div>
+<figure><figcaption>Scan réel du simulateur 2D, voiture vue de dessus, avant en haut. Le graphique de droite montre les mêmes distances en fonction de l'angle du faisceau (0° devant, positif à gauche).
+<span class="src">Source : scans du simulateur 2D (ia/sim2d.py) exportés par site/outils/export_scenarios.py dans data/reseau.js ; paramètres : ia/ftg_params.json ; algorithme : ia/ftg.py.</span></figcaption></figure>
+
+<details class="plus"><summary>Pour aller plus loin : les paramètres du calcul</summary><div><table id="params"></table>
+<div class="note">Le principe est celui de la méthode « follow the gap » (suivre le plus grand espace libre) avec extension des obstacles. Nous n'avons pas gardé une « bulle de sécurité » séparée : le gonflement des points joue ce rôle en agissant directement sur chaque faisceau. Les paramètres ont été réglés par une recherche automatique sur le simulateur 2D, ce qui explique leurs valeurs non rondes.</div></div></details>
+<script src="data/reseau.js"></script><script src="js/ftg.js"></script><script src="js/glossaire_data.js"></script><script src="js/common.js"></script>
+<script>
+var S=62,CX=350,CY=340,LX=0.2,TH=FTG.TH,P=RESEAU.ftg;
+var noms={droite:"Ligne presque droite",gauche:"Virage à gauche",droit:"Virage à droite",voiture:"Voiture devant"};
+var sit=$("#sit");Object.keys(noms).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=noms[k];sit.appendChild(o)});
+var ETAPES=[["1. Le scan","Les 57 distances du lidar, plafonnées à 5 m. Chaque point bleu est un obstacle vu par un faisceau."],
+["2. Gonfler les obstacles","Autour de chaque point, nous traçons un cercle de rayon r = demi-largeur de la voiture (0,0975 m) + marge. Un faisceau n'est libre que si la voiture entière passe dans sa direction : sa distance libre est la plus petite des distances des points dont le cercle le couvre."],
+["3. Choisir le faisceau cible","Parmi les faisceaux de −100° à +100°, nous gardons celui qui maximise min(distance libre, plafond) − préférence × |angle|. Le second terme fait préférer le tout droit à distance égale."],
+["4. Braquage","Le braquage est l'angle du faisceau cible multiplié par un gain, plus une petite correction qui écarte la voiture du mur latéral s'il est plus près que 0,5 m, le tout limité à ±20°."],
+["5. Vitesse","La vitesse est la plus petite de deux valeurs : celle qui permet de freiner avant l'obstacle devant (√(2·a·distance)), et celle que l'adhérence autorise dans ce virage. Elle reste entre 0,3 et 4,5 m/s."]];
+var etape=0,R=null;
+var bt=$("#etapes");ETAPES.forEach(function(e,i){var b=document.createElement("button");b.type="button";b.textContent=(i+1);b.title=e[0];b.setAttribute("aria-label","Étape "+(i+1));b.onclick=function(){etape=i;dessiner()};bt.appendChild(b)});
+$("#prec").onclick=function(){etape=Math.max(0,etape-1);dessiner()};$("#suiv").onclick=function(){etape=Math.min(4,etape+1);dessiner()};
+sit.onchange=function(){etape=0;dessiner()};
+function pt(r,t){return [CX-r*Math.sin(t)*S, CY-LX*S-r*Math.cos(t)*S]}
+function dessiner(){
+ var sc=RESEAU.scenarios[sit.value],s=sc.scan;R=FTG.ftg(s,P);
+ Array.prototype.forEach.call(bt.children,function(b,i){b.className=i===etape?"actif":""});
+ $("#prec").disabled=etape===0;$("#suiv").disabled=etape===4;
+ $("#titre-e").textContent=ETAPES[etape][0];$("#texte-e").textContent=ETAPES[etape][1];
+ var svg=$("#haut");svg.innerHTML="";
+ var o=pt(0,0);
+ for(var r=1;r<=5;r++){el("circle",{cx:o[0],cy:o[1],r:r*S,fill:"none",stroke:"#e0ddd0"},svg);var t=el("text",{x:o[0]+4,y:o[1]-r*S+13,"font-size":12,fill:"#6a6a64"},svg);t.textContent=r+" m"}
+ var defs=el("defs",{},svg),m=el("marker",{id:"pf",markerWidth:9,markerHeight:9,refX:7,refY:3.5,orient:"auto"},defs);el("path",{d:"M0,0 L7,3.5 L0,7 z",fill:"var(--cmd)"},m);
+ // etape >=2 (index 1) : cercles + distance libre
+ if(etape>=1){
+  var d="";for(var k=0;k<57;k++){var p=pt(R.free[k],TH[k]);d+=(k?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)}
+  for(var k=0;k<57;k++){if(s[k]<4.999){var p=pt(s[k],TH[k]);el("circle",{cx:p[0],cy:p[1],r:R.r*S,fill:"rgba(181,101,29,.10)",stroke:"rgba(181,101,29,.5)"},svg)}}
+ }
+ // faisceaux libres (etape 2) ou bruts
+ for(var k=0;k<57;k++){var p=pt(s[k],TH[k]);el("line",{x1:o[0],y1:o[1],x2:p[0],y2:p[1],stroke:"#d4e2ec"},svg)}
+ if(etape>=1){for(var k=0;k<57;k++){var p=pt(R.free[k],TH[k]);el("circle",{cx:p[0],cy:p[1],r:2.6,fill:"var(--trait)"},svg)}}
+ for(var k=0;k<57;k++){var p=pt(s[k],TH[k]);el("circle",{cx:p[0],cy:p[1],r:3,fill:s[k]>=4.999?"#cfcfc4":"var(--acq)"},svg)}
+ if(etape>=2){var p=pt(Math.min(R.free[R.best],P.d_cap),R.target);el("line",{x1:o[0],y1:o[1],x2:p[0],y2:p[1],stroke:"var(--cmd)","stroke-width":3},svg);el("circle",{cx:p[0],cy:p[1],r:7,fill:"none",stroke:"var(--cmd)","stroke-width":3},svg);
+  var a=el("text",{x:p[0]+10,y:p[1]-8,"font-size":14,fill:"var(--cmd)"},svg);a.textContent="cible "+fr(R.target*180/Math.PI,0)+"°"}
+ if(etape>=3){var L=2.2,p=pt(L,-R.steer);
+  // sens : steer positif = gauche -> angle +steer
+  p=pt(L,R.steer);el("line",{x1:o[0],y1:o[1],x2:p[0],y2:p[1],stroke:"var(--act)","stroke-width":4,"marker-end":"url(#pf)"},svg);
+  var a=el("text",{x:p[0]+8,y:p[1]+16,"font-size":14,fill:"var(--act)"},svg);a.textContent="braquage "+fr(R.steer*180/Math.PI,1)+"°";}
+ // voiture
+ el("rect",{x:CX-0.095*S,y:CY-0.2*S,width:0.19*S,height:0.4*S,fill:"#fff",stroke:"#2a2a2a","stroke-width":2,rx:3},svg);
+ if(etape>=4){var bx=20,by=640;var b=el("text",{x:bx,y:by-14,"font-size":14},svg);b.textContent="vitesse "+fr(R.v,2)+" m/s";
+  el("rect",{x:bx,y:by-8,width:200,height:10,fill:"#eee"},svg);el("rect",{x:bx,y:by-8,width:200*(R.v/4.5),height:10,fill:"var(--cmd)"},svg);}
+ // courbe
+ var c=$("#courbe");c.innerHTML="";var W=440,H=250,x0=40,x1=428,y0=20,y1=200,xs=function(deg){return x0+(deg+140)/280*(x1-x0)},ys=function(d){return y1-d/5*(y1-y0)};
+ for(var d=0;d<=5;d++){el("line",{x1:x0,y1:ys(d),x2:x1,y2:ys(d),stroke:"#e5e2d6"},c);var t=el("text",{x:x0-6,y:ys(d)+4,"font-size":12,"text-anchor":"end",fill:"#555"},c);t.textContent=d}
+ for(var a=-140;a<=140;a+=40){el("line",{x1:xs(a),y1:y1,x2:xs(a),y2:y1+4,stroke:"#555"},c);var t=el("text",{x:xs(a),y:y1+17,"font-size":12,"text-anchor":"middle",fill:"#555"},c);t.textContent=a+"°"}
+ var t=el("text",{x:x0,y:12,"font-size":12,fill:"#555"},c);t.textContent="distance (m)";var t=el("text",{x:x1,y:y1+34,"font-size":12,"text-anchor":"end",fill:"#555"},c);t.textContent="angle du faisceau (gauche = +)";
+ var d1="",d2="",d3="";for(var k=0;k<57;k++){var a=TH[k]*180/Math.PI;d1+=(k?"L":"M")+xs(a).toFixed(1)+" "+ys(s[k]).toFixed(1);d2+=(k?"L":"M")+xs(a).toFixed(1)+" "+ys(R.free[k]).toFixed(1)}
+ el("path",{d:d1,fill:"none",stroke:"var(--acq)","stroke-width":2},c);
+ if(etape>=1)el("path",{d:d2,fill:"none",stroke:"var(--trait)","stroke-width":2.5},c);
+ if(etape>=2){var sd="",first=true;for(var k=0;k<57;k++){if(R.score[k]>-1e9){var a=TH[k]*180/Math.PI;sd+=(first?"M":"L")+xs(a).toFixed(1)+" "+ys(Math.max(R.score[k],0)).toFixed(1);first=false}}
+  el("path",{d:sd,fill:"none",stroke:"var(--cmd)","stroke-dasharray":"5 3","stroke-width":2},c);
+  var ab=R.target*180/Math.PI;el("line",{x1:xs(ab),y1:y0,x2:xs(ab),y2:y1,stroke:"var(--cmd)","stroke-width":2},c)}
+ var ly=232;el("line",{x1:x0,y1:ly,x2:x0+22,y2:ly,stroke:"var(--acq)","stroke-width":2},c);var t=el("text",{x:x0+27,y:ly+4,"font-size":12},c);t.textContent="mesure";
+ if(etape>=1){el("line",{x1:x0+90,y1:ly,x2:x0+112,y2:ly,stroke:"var(--trait)","stroke-width":2.5},c);var t=el("text",{x:x0+117,y:ly+4,"font-size":12},c);t.textContent="distance libre";}
+ if(etape>=2){el("line",{x1:x0+210,y1:ly,x2:x0+232,y2:ly,stroke:"var(--cmd)","stroke-dasharray":"5 3","stroke-width":2},c);var t=el("text",{x:x0+237,y:ly+4,"font-size":12},c);t.textContent="score";}
+ // resume chiffre
+ var deg=function(x){return fr(x*180/Math.PI,1)+"°"},h="";
+ if(etape===0)h="Plus petite distance : <span class='val'>"+fr(Math.min.apply(null,s),2)+" m</span> ; plus grande : <span class='val'>"+fr(Math.max.apply(null,s),2)+" m</span>.";
+ if(etape===1)h="Rayon de gonflement r = 0,0975 + "+fr(P.marge,3)+" = <span class='val'>"+fr(R.r,3)+" m</span>. Distance libre minimale : <span class='val'>"+fr(Math.min.apply(null,R.free),2)+" m</span>.";
+ if(etape===2)h="Faisceau choisi : <span class='val'>"+deg(R.target)+"</span>, distance libre <span class='val'>"+fr(R.free[R.best],2)+" m</span>, score <span class='val'>"+fr(R.score[R.best],2)+"</span> (plafond "+fr(P.d_cap,2)+" m, préférence "+fr(P.pref_droit,2)+").";
+ if(etape===3)h="Gain "+fr(P.k_dir,3)+" × "+deg(R.target)+" = "+deg(R.steer0)+". Mur à gauche "+(isFinite(R.dl)?fr(R.dl,2)+" m":"hors portée")+", à droite "+fr(R.dr,2)+" m : correction "+deg(R.rep)+". Braquage final <span class='val'>"+deg(R.steer)+"</span> (limite ±20°).";
+ if(etape===4)h="Freinage : √(2 × "+fr(P.a_frein,2)+" × ("+fr(R.dstop,2)+" − "+fr(P.marge_arret,2)+")) = "+fr(R.vbrake,2)+" m/s. Virage : "+fr(R.vturn,2)+" m/s. Vitesse : <span class='val'>"+fr(R.v,2)+" m/s</span>.";
+ h+="<br><span style='color:var(--gris)'>Contrôle : ia/ftg.py donne "+fr(sc.ftg_steer_deg,1)+"° et "+fr(sc.ftg_v,2)+" m/s ; ce calcul JavaScript donne "+fr(R.steer*180/Math.PI,1)+"° et "+fr(R.v,2)+" m/s.</span>";
+ $("#res").innerHTML=h;
+}
+var tb=$("#params");var ks=Object.keys(P);var tr="<tr><th>paramètre</th><th class='n'>valeur</th></tr>";ks.forEach(function(k){tr+="<tr><td><code>"+k+"</code></td><td class='n'>"+fr(P[k],3)+"</td></tr>"});tb.innerHTML=tr;
+dessiner();
+</script></main></body></html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le réseau de neurones qui corrige Follow The Gap</title>
+<link rel="stylesheet" href="css/site.css">
+<style>
+.cols{display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:1.2rem;align-items:start}@media (max-width:900px){.cols{grid-template-columns:1fr}}
+.resbox{border:1px solid var(--filet);background:#fff;padding:.6rem .9rem;font-size:.96rem}
+.resbox table{margin:.3rem 0}
+.sw{display:inline-block;width:.8rem;height:.8rem;vertical-align:-1px;margin-right:.3rem}
+#tip{font-family:var(--mono);font-size:.9rem;min-height:1.4em;color:var(--gris)}
+</style></head>
+<body><main>
+<p class="ac">AC31.03 &middot; conception de la décision</p>
+<h1>Le réseau de neurones qui corrige Follow The Gap</h1>
+<div class="voir"><strong class="t">Ce qu'on va voir</strong><p>Un réseau de neurones est une grosse formule dont les coefficients ont été réglés par essais et erreurs, jusqu'à ce qu'elle donne de bonnes réponses. Le nôtre reçoit ce que voit la voiture et propose une petite correction à la décision de l'algorithme de base. Pour le régler, nous avons procédé comme pour dresser un chien : on récompense ce qui marche (avancer) et on pénalise ce qui ne marche pas (toucher un mur), des millions de fois, en simulation. La page montre le calcul du réseau, la boucle d'apprentissage et la courbe réelle de progrès.</p></div>
+<div class="texte">
+<p>Un réseau entraîné seul met longtemps à apprendre à ne pas toucher les murs. Nous avons donc gardé Follow The Gap, qui sait déjà conduire prudemment, et nous avons entraîné un réseau à <strong>corriger</strong> sa commande. Le réseau reçoit 119 nombres, passe par deux couches de 128 neurones et sort deux nombres entre −1 et 1 : une correction de braquage et une correction de vitesse.</p>
+</div>
+
+<h2>1. Un calcul vers l'avant, couche par couche</h2>
+<div class="texte"><p>Les poids de cette page sont les vrais poids du meilleur modèle entraîné dans Webots. Choisissez une situation, puis lancez le calcul : les neurones s'allument couche par couche. Un neurone clair est proche de zéro, un neurone orangé est actif (couches cachées) ; dans l'entrée, le bleu est négatif et l'orange positif.</p></div>
+<div class="commandes">
+<label>Situation <select id="sit"></select></label>
+<button type="button" id="play">Calculer</button><button type="button" id="pas">Étape suivante</button><button type="button" id="rst">Recommencer</button>
+<label>Vitesse mesurée <input type="range" id="vit" min="0" max="4.5" step="0.01" value="1"> <span class="val" id="vv"></span></label>
+</div>
+<div class="zone-svg"><svg id="net" viewBox="0 0 1000 270" width="100%" style="min-width:760px" role="img" aria-label="Schéma du réseau : 119 entrées, deux couches de 128 neurones, 2 sorties"></svg></div>
+<div id="tip" aria-live="polite">Survolez un neurone pour lire sa valeur.</div>
+<figure><figcaption>Calcul fait dans votre navigateur avec la formule de <code>PolitiqueNP</code> : couche 1 = max(0, entrée × W0 + b0), couche 2 = max(0, couche 1 × W1 + b1), sortie = tanh(couche 2 × Wmu + bmu). Les traits rouges relient chaque sortie aux 6 neurones de la couche 2 qui y contribuent le plus (poids × activation). <span id="stat"></span>
+<span class="src">Source : ia/candidats/webots_rapide_meilleur.npz (poids W0, b0, W1, b1, Wmu, bmu) ; observations : simulateur 2D, ia/obs.py et ia/hybrid.py ; fichier de données data/reseau.js.</span></figcaption></figure>
+
+<h2>2. Commande de Follow The Gap + correction = commande finale</h2>
+<div class="texte"><p>La sortie du réseau ne commande pas directement la voiture. Elle s'ajoute à la commande de Follow The Gap : le braquage final est le braquage de l'algorithme plus <span class="mono">a0 × 6°</span> (limité à ±20°), la vitesse finale est la vitesse de l'algorithme multipliée par <span class="mono">1,6<sup>a1</sup></span> (de ×0,62 à ×1,6, entre 0,3 et 4,5 m/s). Si le réseau sort 0 et 0, la voiture conduit comme Follow The Gap seul.</p></div>
+<div class="cols">
+<div class="zone-svg"><svg id="top" viewBox="0 0 420 420" width="100%" role="img" aria-label="Vue de dessus avec la commande de Follow The Gap et la commande finale"></svg></div>
+<div class="resbox" id="resultat" aria-live="polite"></div>
+</div>
+<figure><figcaption>Flèche verte : Follow The Gap seul. Flèche rouge : commande finale après correction. Chaque situation est une vraie observation du simulateur 2D, le calcul de la correction est celui du réseau ci-dessus.
+<span class="src">Source : ia/hybrid.py (combine, RES_STEER = 6°, V_FACT = 1,6), ia/ftg.py, data/reseau.js.</span></figcaption></figure>
+<div class="note" id="controle"></div>
+
+<h2>3. Comment le réseau apprend (SAC)</h2>
+<div class="texte"><p>Principe : la voiture essaie une action, reçoit une note, et le réseau est ajusté pour refaire plus souvent les actions bien notées. C'est l'apprentissage par renforcement.</p></div>
+<div class="texte"><p>L'algorithme s'appelle SAC (Soft Actor-Critic). L'acteur est le réseau de la partie 1 : il choisit la correction. Le critique est un second réseau qui estime la valeur d'une action. Les expériences vécues sont rangées dans une mémoire, puis tirées au hasard pour mettre à jour les deux réseaux. Le score d'un essai est : <span class="mono">mètres − 15 × contacts − 40 × (retournements + sorties de piste)</span>.</p></div>
+<div class="commandes"><button type="button" id="sacplay">Lecture</button><button type="button" id="sacpas">Étape suivante</button><button type="button" id="sacrst">Recommencer</button><span class="val" id="sacn"></span></div>
+<div class="zone-svg"><svg id="sac" viewBox="0 0 900 330" width="100%" style="min-width:700px" role="img" aria-label="Boucle d'apprentissage SAC : voiture, mémoire d'expériences, critique, acteur"></svg></div>
+<p id="sactxt" aria-live="polite" class="texte"></p>
+<figure><figcaption>La boucle tourne en quatre temps. Dans l'entraînement réel, une voiture Webots ne s'arrête pas pendant que le réseau apprend : un programme séparé (<code>apprenant.py</code>) met à jour les poids et les renvoie aux voitures toutes les 20 s.
+<span class="src">Source : ia/sac_leger.py, ia/apprenant.py, notes techniques du dossier ia (score d'un essai, période de publication des poids).</span></figcaption></figure>
+
+<h2>4. La courbe d'apprentissage réelle</h2>
+<div class="texte"><p>Chaque circuit d'entraînement dure 240 s simulées et plusieurs voitures le parcourent. Les courbes montrent, pour chaque circuit, la moyenne sur les voitures des mètres parcourus et du nombre de contacts. Les circuits changent de difficulté d'un circuit à l'autre, ce qui explique les creux isolés.</p></div>
+<div class="zone-svg"><svg id="courbe" viewBox="0 0 900 470" width="100%" style="min-width:640px" role="img" aria-label="Mètres parcourus et contacts par circuit pendant l'entraînement Webots"></svg></div>
+<div class="val" id="lecture" aria-live="polite">Passez la souris (ou touchez) sur la courbe pour lire un circuit.</div>
+<figure><figcaption>Les deux bandes grises sont les 10 premiers et les 10 derniers circuits. Circuits 0 à 9 : <strong>190,8 m</strong> et <strong>21,10 contacts</strong> en moyenne par essai de 240 s. Les 10 derniers circuits : <strong>259,2 m</strong> et <strong>4,53 contacts</strong>. Les contacts ont donc été divisés par plus de quatre, les mètres augmentent de 36 %.
+<span class="src">Source : ia/webots_rapide/historique.csv (data/historique.js). Le fichier contient 142 circuits sur les numéros 0 à 143 : quelques lignes manquent.</span></figcaption></figure>
+<script src="data/reseau.js"></script><script src="js/ftg.js"></script><script src="data/historique.js"></script><script src="js/glossaire_data.js"></script><script src="js/common.js"></script>
+<script>
+var W0=RESEAU.W0,B0=RESEAU.b0,W1=RESEAU.W1,B1=RESEAU.b1,WM=RESEAU.Wmu,BM=RESEAU.bmu,SC=RESEAU.scenarios;
+var noms={droite:"Ligne presque droite",gauche:"Virage à gauche",droit:"Virage à droite",voiture:"Voiture devant"};
+var sit=$("#sit");Object.keys(noms).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=noms[k];sit.appendChild(o)});
+var D2R=Math.PI/180,RES=6,VF=1.6,VMIN=0.3,VMAX=4.5,SMAX=20;
+function relu(x){return x>0?x:0}
+function avant(o){
+ var z0=[],z1=[],j,i,mu=[0,0];
+ for(j=0;j<128;j++){var s=B0[j];for(i=0;i<119;i++)s+=o[i]*W0[i][j];z0.push(relu(s))}
+ for(j=0;j<128;j++){var s=B1[j];for(i=0;i<128;i++)s+=z0[i]*W1[i][j];z1.push(relu(s))}
+ for(j=0;j<2;j++){var s=BM[j];for(i=0;i<128;i++)s+=z1[i]*WM[i][j];mu[j]=s}
+ return {z0:z0,z1:z1,mu:mu,a:[Math.tanh(mu[0]),Math.tanh(mu[1])]};
+}
+var etat=0,tm=null,cur,obs,scn;
+function colDiv(v){var a=Math.min(1,Math.abs(v));return v<0?"rgba(42,111,151,"+(0.12+0.88*a)+")":"rgba(181,101,29,"+(0.12+0.88*a)+")"}
+function colRelu(v,m){var a=m>0?Math.min(1,v/m):0;return "rgba(181,101,29,"+(0.06+0.94*a)+")"}
+var svg=$("#net"),cells={in:[],l1:[],l2:[]};
+function construire(){
+ svg.innerHTML="";cells={in:[],l1:[],l2:[]};
+ function titre(x,y,t,anc){var e=el("text",{x:x,y:y,"font-size":15,"font-weight":600,"text-anchor":anc||"start"},svg);e.textContent=t}
+ function note(x,y,t,anc){var e=el("text",{x:x,y:y,"font-size":12.5,fill:"#555","text-anchor":anc||"start"},svg);e.textContent=t}
+ // entree
+ var gIn=el("g",{id:"g-in"},svg);var C=10,x0=20;
+ function bloc(y,n,cols,idx0,lab){for(var i=0;i<n;i++){var r=el("rect",{x:x0+(i%cols)*(C+1),y:y+Math.floor(i/cols)*(C+1),width:C,height:C,fill:"#eee",stroke:"#ddd","stroke-width":.5},gIn);r.dataset.k="in";r.dataset.i=idx0+i;cells.in[idx0+i]=r}
+  note(x0,y+Math.ceil(n/cols)*(C+1)+12,lab)}
+ titre(x0,24,"Entrée : 119 valeurs");
+ bloc(36,57,19,0,"57 distances (0 à 5 m)");bloc(100,57,19,57,"57 variations de distance");bloc(164,3,3,114,"vitesse, 2 actions précédentes");bloc(205,2,2,117,"commande FTG : braquage, vitesse");
+ // couche 1, 2
+ function couche(x,key,nom){var g=el("g",{},svg);titre(x,24,nom);for(var i=0;i<128;i++){var r=el("rect",{x:x+(i%16)*15,y:36+Math.floor(i/16)*15,width:14,height:14,fill:"#f3f1ea",stroke:"#ddd","stroke-width":.5},g);r.dataset.k=key;r.dataset.i=i;cells[key][i]=r}note(x,36+8*15+14,"128 neurones (ReLU)")}
+ couche(300,"l1","Couche 1");couche(590,"l2","Couche 2");
+ // fleches entre colonnes
+ var defs=el("defs",{},svg),m=el("marker",{id:"fh",markerWidth:8,markerHeight:8,refX:6,refY:3,orient:"auto"},defs);el("path",{d:"M0,0 L6,3 L0,6 z",fill:"#777"},m);
+ [[225,295,"119 × 128"],[500,585,"128 × 128"],[835,875,"128 × 2"]].forEach(function(a){el("line",{x1:a[0],y1:120,x2:a[1],y2:120,stroke:"#777","marker-end":"url(#fh)"},svg);var t=el("text",{x:(a[0]+a[1])/2,y:112,"font-size":11.5,fill:"#555","text-anchor":"middle"},svg);t.textContent=a[2]});
+ // sortie
+ titre(880,24,"Sortie");
+ var gOut=el("g",{id:"g-out"},svg);cells.out=[];
+ for(var j=0;j<2;j++){var y=50+j*110;el("rect",{x:880,y:y,width:100,height:34,fill:"#fff",stroke:"#999"},gOut);var b=el("rect",{x:930,y:y+2,width:0,height:30,fill:"var(--trait)"},gOut);var t=el("text",{x:884,y:y+52,"font-size":13},gOut);var u=el("text",{x:930,y:y+56,"font-size":13,"text-anchor":"middle","class":"v"},gOut);t.textContent=j?"a1 : vitesse":"a0 : braquage";cells.out[j]={bar:b,txt:u};el("line",{x1:930,y1:y,x2:930,y2:y+34,stroke:"#555"},gOut)}
+ el("g",{id:"g-lines"},svg);
+ [cells.in,cells.l1,cells.l2].forEach(function(arr){arr.forEach(function(c){c.addEventListener("mouseenter",function(){info(c)});c.addEventListener("focus",function(){info(c)})})});
+}
+function info(c){
+ var k=c.dataset.k,i=+c.dataset.i,v;
+ if(k==="in"){v=obs[i];var n=i<57?"distance du faisceau "+fr(-140+5*i,0)+"° : "+fr(Math.pow((v+1)/2,2)*5,2)+" m":i<114?"variation de distance, faisceau "+fr(-140+5*(i-57),0)+"°":i===114?"vitesse : "+fr(v*4.5,2)+" m/s":i<117?"action précédente "+(i-115):i===117?"braquage de Follow The Gap : "+fr(v*20,1)+"°":"vitesse de Follow The Gap : "+fr((v+1)/2*4.2+0.3,2)+" m/s";$("#tip").textContent="entrée "+i+" = "+fr(v,3)+" ("+n+")"}
+ else if(cur){v=cur[k==="l1"?"z0":"z1"][i];$("#tip").textContent=(k==="l1"?"couche 1":"couche 2")+", neurone "+i+" = "+fr(v,3)}
+}
+function colorier(){
+ for(var i=0;i<119;i++)cells.in[i].setAttribute("fill",etat>=1?colDiv(obs[i]):"#eee");
+ var m1=Math.max.apply(null,cur.z0),m2=Math.max.apply(null,cur.z1);
+ for(var i=0;i<128;i++){cells.l1[i].setAttribute("fill",etat>=2?colRelu(cur.z0[i],m1):"#f3f1ea");cells.l2[i].setAttribute("fill",etat>=3?colRelu(cur.z1[i],m2):"#f3f1ea")}
+ for(var j=0;j<2;j++){var o=cells.out[j];if(etat>=4){var a=cur.a[j];o.bar.setAttribute("x",a>=0?930:930+50*a);o.bar.setAttribute("width",Math.abs(a)*50);o.txt.textContent=(a>=0?"+":"−")+fr(Math.abs(a),2)}else{o.bar.setAttribute("width",0);o.txt.textContent=""}}
+ var gl=$("#g-lines");gl.innerHTML="";
+ if(etat>=4){for(var j=0;j<2;j++){var c=cur.z1.map(function(z,i){return [i,z*WM[i][j]]}).sort(function(a,b){return Math.abs(b[1])-Math.abs(a[1])}).slice(0,6);
+   c.forEach(function(p){var i=p[0],x=590+(i%16)*15+14,y=36+Math.floor(i/16)*15+7;el("line",{x1:x,y1:y,x2:880,y2:67+j*110,stroke:p[1]>=0?"rgba(162,59,59,.45)":"rgba(42,111,151,.45)","stroke-width":1.2},gl)})}}
+ var n1=cur.z0.filter(function(x){return x>0}).length,n2=cur.z1.filter(function(x){return x>0}).length;
+ $("#stat").textContent=etat>=3?"Neurones actifs (> 0) dans cette situation : "+n1+" sur 128 en couche 1, "+n2+" sur 128 en couche 2.":"";
+ $("#pas").disabled=etat>=4;
+}
+function observer(){
+ scn=SC[sit.value];obs=scn.obs.slice();var v=+$("#vit").value;obs[114]=Math.max(-1,Math.min(1,v/4.5));$("#vv").textContent=fr(v,2)+" m/s";
+ cur=avant(obs);
+}
+function resultat(){
+ var s=scn,steerB=s.ftg_steer_deg,vB=s.ftg_v,a=cur.a;
+ var steer=Math.max(-SMAX,Math.min(SMAX,steerB+a[0]*RES)),v=Math.max(VMIN,Math.min(VMAX,vB*Math.pow(VF,a[1])));
+ $("#resultat").innerHTML="<table><tr><th></th><th class='n'>braquage</th><th class='n'>vitesse</th></tr>"+
+ "<tr><td><span class='sw' style='background:var(--cmd)'></span>Follow The Gap</td><td class='n'>"+fr(steerB,1)+" °</td><td class='n'>"+fr(vB,2)+" m/s</td></tr>"+
+ "<tr><td><span class='sw' style='background:var(--trait)'></span>Correction du réseau</td><td class='n'>"+(a[0]*RES>=0?"+":"−")+fr(Math.abs(a[0]*RES),1)+" °<br><small>a0 = "+fr(a[0],2)+"</small></td><td class='n'>× "+fr(Math.pow(VF,a[1]),2)+"<br><small>a1 = "+fr(a[1],2)+"</small></td></tr>"+
+ "<tr><td><span class='sw' style='background:var(--act)'></span><strong>Commande finale</strong></td><td class='n'><strong>"+fr(steer,1)+" °</strong></td><td class='n'><strong>"+fr(v,2)+" m/s</strong></td></tr></table>"+
+ "<p>Le signe positif est à gauche. "+(Math.abs(a[0]*RES)>3?"Le réseau modifie sensiblement le braquage. ":"Le réseau laisse le braquage presque inchangé. ")+(Math.pow(VF,a[1])<0.9?"Il ralentit.":Math.pow(VF,a[1])>1.1?"Il accélère.":"Il garde à peu près la vitesse.")+"</p>";
+ var t=$("#top");t.innerHTML="";var S=64,CX=210,CY=290,LX=0.2,TH=FTG.TH;
+ for(var r=1;r<=4;r++){el("circle",{cx:CX,cy:CY-LX*S,r:r*S,fill:"none",stroke:"#e0ddd0"},t);var tx=el("text",{x:CX+4,y:CY-LX*S-r*S+13,"font-size":11,fill:"#6a6a64"},t);tx.textContent=r+" m"}
+ for(var k=0;k<57;k++){var d=Math.min(s.scan[k],4.2);el("circle",{cx:CX-d*Math.sin(TH[k])*S,cy:CY-LX*S-d*Math.cos(TH[k])*S,r:2.8,fill:s.scan[k]>=4.999?"#cfcfc4":"var(--acq)"},t)}
+ var defs=el("defs",{},t);["cmd","act"].forEach(function(c){var m=el("marker",{id:"m"+c,markerWidth:9,markerHeight:9,refX:7,refY:3.5,orient:"auto"},defs);el("path",{d:"M0,0 L7,3.5 L0,7 z",fill:"var(--"+c+")"},m)});
+ function fl(deg,v,c,w){var L=Math.min(v,4.5)/4.5*3.6+0.4,th=deg*D2R;el("line",{x1:CX,y1:CY-LX*S,x2:CX-L*Math.sin(th)*S,y2:CY-LX*S-L*Math.cos(th)*S,stroke:"var(--"+c+")","stroke-width":w,"marker-end":"url(#m"+c+")"},t)}
+ fl(steerB,vB,"cmd",4);fl(steer,v,"act",4);
+ el("rect",{x:CX-0.095*S,y:CY-0.2*S,width:0.19*S,height:0.4*S,fill:"#fff",stroke:"#2a2a2a","stroke-width":2,rx:3},t);
+ var a1=el("text",{x:10,y:410,"font-size":12,fill:"#555"},t);a1.textContent="longueur des flèches proportionnelle à la vitesse (4,5 m/s = 4 m)";
+ if(Math.abs(+$("#vit").value-scn.vitesse)<0.005)$("#controle").innerHTML="Contrôle avec Python : pour cette situation (vitesse "+fr(scn.vitesse,2)+" m/s), <code>ia/hybrid.py</code> a calculé a = ("+fr(scn.action[0],3)+" ; "+fr(scn.action[1],3)+"), braquage final "+fr(scn.steer_deg,2)+" °, vitesse finale "+fr(scn.v,3)+" m/s. Notre calcul JavaScript donne a = ("+fr(a[0],3)+" ; "+fr(a[1],3)+"), "+fr(steer,2)+" ° et "+fr(v,3)+" m/s.";
+ else $("#controle").innerHTML="Vous avez changé la vitesse mesurée : la correction n'est plus celle calculée par Python pour cette situation (vitesse d'origine "+fr(scn.vitesse,2)+" m/s). Remettez le curseur sur "+fr(scn.vitesse,2)+" m/s pour retrouver la valeur de contrôle.";
+}
+function maj(){observer();colorier();resultat()}
+function relancer(){clearTimeout(tm);etat=0;maj()}
+function suite(){if(etat<4){etat++;colorier()}}
+function jouer(){clearTimeout(tm);if(etat>=4)etat=0;colorier();(function bou(){if(etat<4){tm=setTimeout(function(){etat++;colorier();bou()},reduit?1100:700)}})()}
+$("#play").onclick=jouer;$("#pas").onclick=function(){clearTimeout(tm);suite()};$("#rst").onclick=relancer;
+sit.onchange=function(){var e=etat;observer();$("#vit").value=scn.vitesse;observer();colorier();resultat()};
+$("#vit").oninput=function(){observer();colorier();resultat()};
+construire();
+sit.value="voiture";observer();$("#vit").value=scn.vitesse;observer();etat=0;colorier();resultat();
+// -------- SAC
+var NODES={env:[40,110,"Voiture et circuit","(Webots ou simulateur)","acq"],act:[330,25,"Acteur (réseau 128×128)","choisit la correction a","trait"],mem:[330,215,"Mémoire d'expériences","(observation, action, récompense, suite)","nrj"],cri:[650,215,"Critique (valeur Q)","note la qualité de l'action","cmd"],opt:[650,25,"Mise à jour","des poids, toutes les 20 s","act"]};
+var STEP=[
+ ["env","act","L'acteur reçoit l'observation (119 nombres) et propose une correction. Au début des apprentissages, une part de hasard est ajoutée pour explorer."],
+ ["act","env","La commande finale (Follow The Gap + correction) est appliquée à la voiture pendant 0,128 s. Le circuit répond : nouvelle observation, mètres parcourus, contacts éventuels."],
+ ["env","mem","L'expérience (observation, action, récompense, observation suivante) est rangée dans la mémoire. Elle est gardée pour être réutilisée plus tard."],
+ ["mem","cri","Un lot d'expériences tirées au hasard dans la mémoire sert à entraîner le critique à prédire la récompense future."],
+ ["cri","opt","Le critique dit à l'acteur dans quel sens changer ses poids pour obtenir de meilleures récompenses."],
+ ["opt","act","Les nouveaux poids sont envoyés aux voitures. Un nouveau tour de boucle commence."]];
+var sac=$("#sac"),sn=0,stm=null,jeton=null,boxes={};
+(function(){
+ var defs=el("defs",{},sac),m=el("marker",{id:"sf",markerWidth:9,markerHeight:9,refX:7,refY:3.5,orient:"auto"},defs);el("path",{d:"M0,0 L7,3.5 L0,7 z",fill:"#555"},m);
+ function ctr(k){var n=NODES[k];return [n[0]+105,n[1]+45]}
+ STEP.forEach(function(s,i){var a=ctr(s[0]),b=ctr(s[1]);var p=el("path",{d:"M"+a[0]+" "+a[1]+" L"+b[0]+" "+b[1],stroke:"#aaa","stroke-width":1.5,fill:"none","marker-end":"url(#sf)",id:"ch"+i},sac);
+  var t=el("text",{x:(a[0]+b[0])/2+(i===1?-26:6),y:(a[1]+b[1])/2-6+(i===1?24:0),"font-size":13,fill:"#555","font-weight":700},sac);t.textContent=(i+1)});
+ Object.keys(NODES).forEach(function(k){var n=NODES[k],r=el("rect",{x:n[0],y:n[1],width:210,height:90,fill:"#fff",stroke:"var(--"+n[4]+")","stroke-width":2,rx:2},sac);var t=el("text",{x:n[0]+10,y:n[1]+32,"font-size":15,"font-weight":700,fill:"var(--"+n[4]+")"},sac);t.textContent=n[2];
+  var t2=el("text",{x:n[0]+10,y:n[1]+56,"font-size":13,fill:"#444"},sac);t2.textContent=n[3];boxes[k]=r});
+ var rw=el("text",{x:40,y:240,"font-size":14,fill:"var(--act)","font-weight":700},sac);rw.textContent="récompense";
+ var rw2=el("text",{x:40,y:260,"font-size":13,fill:"#444"},sac);rw2.textContent="mètres − 15 × contacts";var rw3=el("text",{x:40,y:278,"font-size":13,fill:"#444"},sac);rw3.textContent="− 40 × (retournements + sorties)";
+ jeton=el("circle",{r:8,fill:"var(--act)",cx:-20,cy:-20},sac);
+})();
+function ctrN(k){var n=NODES[k];return [n[0]+105,n[1]+45]}
+function sacMontrer(i,anim){
+ sn=i;var s=STEP[i];Object.keys(boxes).forEach(function(k){boxes[k].setAttribute("stroke-width",(k===s[0]||k===s[1])?5:2)});
+ $("#sactxt").textContent="Temps "+(i+1)+" sur 6. "+s[2];$("#sacn").textContent="étape "+(i+1)+"/6";
+ var a=ctrN(s[0]),b=ctrN(s[1]);var t0=null,dur=reduit?1200:700;
+ if(!anim){jeton.setAttribute("cx",b[0]);jeton.setAttribute("cy",b[1]);return}
+ function f(ts){if(!t0)t0=ts;var u=Math.min(1,(ts-t0)/dur),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;jeton.setAttribute("cx",a[0]+(b[0]-a[0])*e);jeton.setAttribute("cy",a[1]+(b[1]-a[1])*e);if(u<1)requestAnimationFrame(f)}requestAnimationFrame(f);
+}
+function sacStop(){clearTimeout(stm);stm=null;$("#sacplay").textContent="Lecture"}
+$("#sacplay").onclick=function(){if(stm){sacStop();return}$("#sacplay").textContent="Pause";(function b(){sacMontrer((sn+1)%6,true);stm=setTimeout(b,reduit?2600:1600)})()};
+$("#sacpas").onclick=function(){sacStop();sacMontrer((sn+1)%6,true)};
+$("#sacrst").onclick=function(){sacStop();sacMontrer(0,true)};
+sacMontrer(0,false);
+// -------- courbe
+(function(){
+ var C=HISTORIQUE.circuits,svg=$("#courbe"),x0=60,x1=880,W=900;
+ var xmax=Math.max.apply(null,C.map(function(r){return r[0]}));
+ var xs=function(c){return x0+c/xmax*(x1-x0)};
+ function panneau(y0,y1,col,idx,max,lab,fmt){
+  el("rect",{x:xs(0),y:y0,width:xs(9.99)-xs(0),height:y1-y0,fill:"#ece9de"},svg);
+  var dernier=HISTORIQUE.stats.derniers.de;el("rect",{x:xs(dernier),y:y0,width:xs(xmax)-xs(dernier),height:y1-y0,fill:"#ece9de"},svg);
+  for(var g=0;g<=4;g++){var v=max*g/4,y=y1-(y1-y0)*g/4;el("line",{x1:x0,y1:y,x2:x1,y2:y,stroke:"#ddd9cb"},svg);var t=el("text",{x:x0-6,y:y+4,"font-size":12,"text-anchor":"end",fill:"#555"},svg);t.textContent=fr(v,0)}
+  var t=el("text",{x:x0,y:y0-6,"font-size":13,fill:col,"font-weight":700},svg);t.textContent=lab;
+  var d="";C.forEach(function(r,i){d+=(i?"L":"M")+xs(r[0]).toFixed(1)+" "+(y1-(y1-y0)*r[idx]/max).toFixed(1)});
+  el("path",{d:d,fill:"none",stroke:col,"stroke-width":1.8},svg);
+  return d}
+ var mm=Math.ceil(Math.max.apply(null,C.map(function(r){return r[1]}))/50)*50,mc=Math.ceil(Math.max.apply(null,C.map(function(r){return r[2]}))/10)*10;
+ panneau(30,200,"var(--acq)",1,mm,"mètres parcourus par essai de 240 s (moyenne des voitures)");
+ panneau(270,440,"var(--act)",2,mc,"contacts par essai (moyenne des voitures)");
+ for(var c=0;c<=xmax;c+=20){var t=el("text",{x:xs(c),y:460,"font-size":12,"text-anchor":"middle",fill:"#555"},svg);t.textContent=c;el("line",{x1:xs(c),y1:440,x2:xs(c),y2:444,stroke:"#555"},svg)}
+ var tx=el("text",{x:x1,y:466,"font-size":12,"text-anchor":"end",fill:"#555"},svg);tx.textContent="numéro du circuit d'entraînement";
+ var st=HISTORIQUE.stats;
+ var a1=el("text",{x:xs(0)+4,y:222,"font-size":12.5,fill:"#2a2a2a"},svg);a1.textContent="circuits 0 à 9 : "+fr(st.premiers.metres,1)+" m, "+fr(st.premiers.contacts,2)+" contacts";
+ var a2=el("text",{x:xs(xmax)-4,y:222,"font-size":12.5,"text-anchor":"end",fill:"#2a2a2a"},svg);a2.textContent="10 derniers : "+fr(st.derniers.metres,1)+" m, "+fr(st.derniers.contacts,2)+" contacts";
+ var cur=el("line",{x1:0,y1:30,x2:0,y2:440,stroke:"#2a2a2a","stroke-dasharray":"3 3",visibility:"hidden"},svg);
+ var lec=$("#lecture");
+ function sur(ev){var r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W,c=Math.round((px-x0)/(x1-x0)*xmax);c=Math.max(0,Math.min(xmax,c));
+  var best=C.reduce(function(a,b){return Math.abs(b[0]-c)<Math.abs(a[0]-c)?b:a});cur.setAttribute("x1",xs(best[0]));cur.setAttribute("x2",xs(best[0]));cur.setAttribute("visibility","visible");
+  lec.textContent="circuit "+best[0]+" : "+fr(best[1],1)+" m, "+fr(best[2],2)+" contacts (moyenne des voitures)"}
+ svg.addEventListener("pointermove",sur);svg.addEventListener("pointerdown",sur);
+})();
+</script>
+</main></body></html>

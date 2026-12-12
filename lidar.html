@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lidar : ce que voit la voiture</title>
+<link rel="stylesheet" href="css/site.css">
+<style>.cols{display:grid;grid-template-columns:minmax(300px,640px) 1fr;gap:1.2rem;align-items:start}@media (max-width:900px){.cols{grid-template-columns:1fr}}
+.leg{font-size:.93rem}.leg span.p{display:inline-block;width:.8rem;height:.8rem;border-radius:50%;vertical-align:-1px;margin-right:.3rem}</style></head>
+<body><main>
+<p class="ac">AC31.03 &middot; conception de la perception</p>
+<h1>Lidar : 57 faisceaux autour de la voiture</h1>
+<div class="voir"><strong class="t">Ce qu'on va voir</strong><p>Le lidar est comme un phare qui tourne : il envoie de la lumière invisible dans toutes les directions et mesure le temps qu'elle met à revenir. Plus le retour est long, plus le mur est loin. C'est le seul « œil » de la voiture. La page montre ce qu'il voit, et pourquoi la vitesse est limitée : à grande vitesse, la voiture ne peut plus s'arrêter avant le premier obstacle qu'elle aperçoit.</p></div>
+<div class="texte">
+<p>Le lidar mesure 360° mais nous n'en gardons que <strong>57 valeurs</strong> : un faisceau tous les 5°, de −140° (droite) à +140° (gauche). Au-delà de ±150°, le lidar voit la carrosserie de la voiture elle-même. Chaque distance est plafonnée à 5 m. Pour décider, les algorithmes regardent le point le plus proche dans chaque secteur et la distance d'arrêt, qui augmente avec le carré de la vitesse.</p>
+</div>
+<div class="commandes">
+<label>Situation <select id="sit"></select></label>
+<label><input type="checkbox" id="rayons" checked> faisceaux</label>
+<label><input type="checkbox" id="secteurs" checked> secteurs de 40°</label>
+</div>
+<div class="commandes"><label>Vitesse v <input type="range" id="vit" min="0" max="4.5" step="0.1" value="3"></label> <span class="val" id="vv"></span></div>
+<div class="cols">
+<div class="zone-svg"><svg id="vue" viewBox="0 0 640 640" width="100%" role="img" aria-label="Voiture vue de dessus avec ses 57 faisceaux lidar, le secteur aveugle arrière et le cercle de distance d'arrêt"></svg></div>
+<div>
+<p class="val" id="calc" aria-live="polite"></p>
+<p class="leg"><span class="p" style="background:var(--acq)"></span>point mesuré (faisceau)<br><span class="p" style="background:#d9a400"></span>le plus proche de son secteur<br><span class="p" style="background:#cfcfc4"></span>aucun obstacle avant 5 m (valeur plafonnée)<br>cercle rouge : distance d'arrêt</p>
+<div class="note" id="lec"></div>
+</div></div>
+<figure><figcaption>Vue de dessus, l'avant de la voiture est en haut, les anneaux sont gradués tous les mètres. Le secteur hachuré à l'arrière est masqué par la carrosserie. Faites varier la vitesse : à 3 m/s la distance d'arrêt dépasse 2 m, soit près de la moitié de la portée utile.
+<span class="src">Source : scans issus du simulateur 2D (ia/sim2d.py, pilote hybride) exportés dans data/reseau.js ; constantes de ia/obs.py (FOV_DEG = 140, BEAM_STEP = 5, CLIP = 5) ; a = abrk = 2,55 m/s² (ia/carmodel_params.json) et T = 0,128 s (une période de décision, obs.DT).</span></figcaption></figure>
+<details class="plus"><summary>Pour aller plus loin : le calcul de la distance d'arrêt</summary><div><div class="texte"><p>La voiture parcourt d'abord <span class="mono">v·T</span> pendant la période de décision de 0,128 s, puis elle freine avec une décélération a = 2,55 m/s² :
+<span class="mono">d = v²/(2a) + v·T</span>. À 3 m/s, cela donne 2,149 m. À 4,5 m/s, la vitesse maximale du pilote, 4,55 m : le lidar, plafonné à 5 m, voit alors à peine plus loin que la voiture ne peut s'arrêter. Voilà pourquoi la vitesse dépend de la distance libre devant (partie « vitesse » de Follow The Gap).</p></div></div></details>
+<script src="data/reseau.js"></script><script src="js/glossaire_data.js"></script><script src="js/common.js"></script>
+<script>
+var A=2.55,T=0.128,S=60,CX=320,CY=330,LX=0.2; // echelle : 60 px/m ; lidar 0,20 m devant le centre
+var TH=[];for(var k=0;k<57;k++)TH.push(-140+5*k);
+var sc=RESEAU.scenarios,noms={droite:"Ligne presque droite",gauche:"Virage à gauche",droit:"Virage à droite",voiture:"Voiture devant"};
+var sit=$("#sit");Object.keys(noms).forEach(function(k){if(sc[k]){var o=document.createElement("option");o.value=k;o.textContent=noms[k];sit.appendChild(o)}});
+var svg=$("#vue");
+function P(r,thdeg){var t=thdeg*Math.PI/180;return [CX-(r*Math.sin(t))*S, CY-LX*S-(r*Math.cos(t))*S]}
+function dessiner(){
+ svg.innerHTML="";var s=sc[sit.value].scan,v=+$("#vit").value;
+ var defs=el("defs",{},svg),pat=el("pattern",{id:"hach",width:8,height:8,patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"},defs);
+ el("line",{x1:0,y1:0,x2:0,y2:8,stroke:"#b8b5a6","stroke-width":2},pat);
+ // secteur aveugle : de +140 a +180 et -180 a -140 (carrosserie a +-150)
+ var a=P(5,140),b=P(5,180),c=P(5,-180),d=P(5,-140);
+ el("path",{d:"M "+CX+" "+(CY-LX*S)+" L "+a[0]+" "+a[1]+" A "+5*S+" "+5*S+" 0 0 0 "+d[0]+" "+d[1]+" Z",fill:"url(#hach)",stroke:"#b8b5a6"},svg);
+ // anneaux
+ for(var r=1;r<=5;r++){el("circle",{cx:CX,cy:CY-LX*S,r:r*S,fill:"none",stroke:r===5?"#9d9a8c":"#e0ddd0","stroke-width":r===5?1.5:1},svg);var t=el("text",{x:CX+4,y:CY-LX*S-r*S+13,"font-size":12,fill:"#6a6a64"},svg);t.textContent=r+" m"}
+ // secteurs de 40 deg
+ if($("#secteurs").checked){for(var q=0;q<=7;q++){var th=-140+40*q,p=P(5,th);el("line",{x1:CX,y1:CY-LX*S,x2:p[0],y2:p[1],stroke:"#cfcabb","stroke-dasharray":"3 4"},svg)}}
+ // faisceaux
+ var cible=[];for(var q=0;q<7;q++){cible.push({d:99,k:-1})}
+ for(var k=0;k<57;k++){var qs=Math.min(6,Math.floor((TH[k]+140+2.5)/40));if(s[k]<cible[qs].d){cible[qs]={d:s[k],k:k}}}
+ var ray=$("#rayons").checked;
+ for(var k=0;k<57;k++){var p=P(s[k],TH[k]),o=P(0,0);if(ray)el("line",{x1:o[0],y1:o[1],x2:p[0],y2:p[1],stroke:"#bcd3e2","stroke-width":1},svg)}
+ for(var k=0;k<57;k++){var p=P(s[k],TH[k]),plaf=s[k]>=4.999;el("circle",{cx:p[0],cy:p[1],r:3,fill:plaf?"#cfcfc4":"var(--acq)"},svg)}
+ cible.forEach(function(c){if(c.k<0)return;var p=P(c.d,TH[c.k]);if(c.d>=4.999)return;el("circle",{cx:p[0],cy:p[1],r:6,fill:"#d9a400",stroke:"#7a5c00"},svg);var t=el("text",{x:p[0]+8,y:p[1]-6,"font-size":13,"class":"v"},svg);t.textContent=fr(c.d,2)+" m"});
+ // voiture 0,40 x 0,19 m, centre en (CX, CY)
+ el("rect",{x:CX-0.095*S,y:CY-0.2*S,width:0.19*S,height:0.4*S,fill:"#fff",stroke:"#2a2a2a","stroke-width":2,rx:3},svg);
+ el("circle",{cx:CX,cy:CY-LX*S,r:5,fill:"var(--acq)",stroke:"#fff"},svg);
+ var cx2=el("text",{x:CX-52,y:CY-LX*S+14,"font-size":12,fill:"var(--acq)"},svg);cx2.textContent="lidar";
+ // distance d'arret
+ var dd=v*v/(2*A)+v*T;
+ el("circle",{cx:CX,cy:CY-LX*S,r:Math.min(dd,6)*S,fill:"rgba(162,59,59,.07)",stroke:"var(--act)","stroke-width":2.5},svg);
+ var lab=el("text",{x:CX+Math.min(dd,6)*S*0.72+4,y:CY-LX*S+Math.min(dd,6)*S*0.72+14,"font-size":14,fill:"var(--act)","class":"v"},svg);lab.textContent="d = "+fr(dd,2)+" m";
+ // annotations
+ var an=el("text",{x:CX,y:CY-LX*S+4.3*S,"font-size":14,"text-anchor":"middle","font-style":"italic",fill:"#555"},svg);an.textContent="secteur aveugle (carrosserie vers ±150°)";
+ var n=el("text",{x:CX,y:12,"font-size":14,"text-anchor":"middle",fill:"#555"},svg);n.textContent="avant";
+ var t1=el("text",{x:10,y:CY-LX*S-5,"font-size":13,fill:"#555"},svg);t1.textContent="+140° (gauche)";
+ var t2=el("text",{x:630,y:CY-LX*S-5,"font-size":13,"text-anchor":"end",fill:"#555"},svg);t2.textContent="−140° (droite)";
+ $("#vv").textContent="v = "+fr(v,1)+" m/s";
+ $("#calc").textContent="d = v²/(2a) + v·T = "+fr(v*v,2)+"/"+fr(2*A,2)+" + "+fr(v,1)+" × 0,128 = "+fr(v*v/(2*A),3)+" + "+fr(v*T,3)+" = "+fr(dd,3)+" m";
+ var proche=Math.min.apply(null,s);
+ $("#lec").textContent="Distance la plus courte dans les 57 faisceaux : "+fr(proche,2)+" m. "+(dd>proche?"La distance d'arrêt est plus grande : à cette vitesse, la voiture ne peut pas s'arrêter avant ce point.":"La voiture peut s'arrêter avant ce point.");
+}
+["vit","sit","rayons","secteurs"].forEach(function(i){$("#"+i).addEventListener("input",dessiner)});dessiner();
+</script></main></body></html>

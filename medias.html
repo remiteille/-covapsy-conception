@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vidéos et captures</title>
+<link rel="stylesheet" href="css/site.css">
+<style>.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:1.4rem 1.2rem}@media (max-width:520px){.grille{grid-template-columns:1fr}}
+h2 small{font-weight:400;color:var(--gris);font-size:.9rem}</style></head>
+<body><main>
+<p class="ac">AC31.03 &middot; dossier de conception</p>
+<h1>Vidéos et captures</h1>
+<div class="voir"><strong class="t">Ce qu'on va voir</strong><p>Des images de la voiture qui roule dans le simulateur, de la carte qu'elle dessine avec ses mesures, et du règlement de la compétition qui fixe les dimensions et la piste. Elles servent à se représenter concrètement ce dont parlent les autres pages.</p></div>
+<div class="texte"><p>Les images viennent de trois outils : Webots (simulation 3D de la voiture sur la piste), MATLAB (cartes du SLAM) et le règlement des Rencontres (gabarit, piste, voiture type). Chaque média a une légende et un fichier source. Les vidéos se lancent avec le bouton de lecture ; il n'y a pas de lecture automatique.</p></div>
+<div id="galerie"></div>
+<script src="data/medias.js"></script><script src="js/glossaire_data.js"></script><script src="js/common.js"></script>
+<script>
+var G=$("#galerie");
+MEDIAS.forEach(function(sec){
+ var h=document.createElement("h2");h.textContent=sec.titre;G.appendChild(h);
+ if(sec.texte){var p=document.createElement("p");p.className="texte";p.textContent=sec.texte;G.appendChild(p)}
+ var g=document.createElement("div");g.className="grille";
+ sec.items.forEach(function(m){
+  var f=document.createElement("figure");
+  if(m.type==="video"){var v=document.createElement("video");v.controls=true;v.preload="none";v.setAttribute("playsinline","");if(m.poster)v.poster=m.poster;v.src=m.fichier;v.setAttribute("aria-label",m.alt||m.titre);f.appendChild(v)}
+  else{var i=document.createElement("img");i.src=m.fichier;i.alt=m.alt||m.titre;i.loading="lazy";f.appendChild(i)}
+  var c=document.createElement("figcaption");c.innerHTML="<strong>"+m.titre+"</strong>. "+m.legende+"<span class='src'>"+m.source+"</span>";f.appendChild(c);g.appendChild(f)});
+ G.appendChild(g)});
+</script></main></body></html>
