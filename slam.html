@@ -11,10 +11,10 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--filet);disp
 <p class="ac">AC31.03 &middot; conception de la localisation</p>
 <h1>SLAM : construire la carte pendant que la voiture roule</h1>
 <div class="voir"><strong class="t">Ce qu'on va voir</strong><p>Imaginez dessiner le plan d'une maison en la visitant dans le noir avec une lampe torche, en comptant vos pas. Au bout d'un moment, vos pas comptés vous ont un peu égaré et le plan est de travers. Dès que vous reconnaissez une pièce déjà visitée, vous corrigez tout le plan d'un coup. C'est le SLAM. Ici, la voiture fait deux tours de piste et la carte se construit à chaque mesure du lidar.</p></div>
-<div class="note aveu"><strong>Ceci est un test.</strong> Les scans et l'odométrie de cette page sont fabriqués à partir de ce que fait la voiture dans le simulateur Webots ; la voiture réelle n'a pas encore été livrée et aucune mesure n'a été faite dessus. Nous ne garderons la cartographie dans le projet que si l'essai sur la vraie voiture est convaincant.</div>
+<div class="note aveu"><strong>Ceci est un test.</strong> Les scans et l'odométrie de cette page sont fabriqués à partir de ce que fait la voiture dans le simulateur Webots ; la voiture réelle n'a pas encore été livrée et aucune mesure n'a été faite dessus. Je ne garderai la cartographie dans le projet que si l'essai sur la vraie voiture est convaincant.</div>
 <div class="texte">
 <p>Le SLAM (cartographie et localisation simultanées) sert à savoir où se trouve la voiture et à dessiner les murs vus par le lidar. Seule, l'odométrie (tours de roue et cap de la centrale inertielle) dérive : l'erreur de position grandit à chaque mètre. Le SLAM recale chaque scan sur le précédent, note les endroits déjà vus, puis corrige toute la trajectoire d'un coup en optimisant un graphe de poses.</p>
-<p>L'animation rejoue deux tours du circuit 46 (15 m de long). Nous connaissons la position exacte de la voiture parce que c'est un circuit simulé : c'est ce qui permet de mesurer l'erreur.</p>
+<p>L'animation rejoue deux tours du circuit 46 (15 m de long). Je connais la position exacte de la voiture parce que c'est un circuit simulé : c'est ce qui permet de mesurer l'erreur.</p>
 </div>
 <div class="commandes">
 <button type="button" id="play">Lecture</button><button type="button" id="rst">Recommencer</button><button type="button" id="opt" disabled>Optimiser le graphe de poses</button>
@@ -37,15 +37,15 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--filet);disp
 <span class="src" id="src46"></span></figcaption></figure>
 
 <details class="plus"><summary>Pour aller plus loin : la méthode, étape par étape</summary><div><div class="texte">
-<p>Elle est écrite dans <code>slam/mapping_circuits.m</code> (MATLAB R2025b, Navigation Toolbox). Nous avons gardé un scan sur trois, un nœud tous les 30 cm environ.</p>
+<p>Elle est écrite dans <code>slam/mapping_circuits.m</code> (MATLAB R2025b, Navigation Toolbox). J'ai gardé un scan sur trois, un nœud tous les 30 cm environ.</p>
 <ol>
 <li>L'odométrie donne une première estimation du déplacement entre deux nœuds.</li>
-<li>Le scan du nœud est recalé sur le précédent : une recherche sur une grille à 2 cm (<code>matchScansGrid</code>, ±15 cm et ±0,15 rad autour de l'odométrie) puis un affinage (<code>matchScans</code>). Si le résultat s'écarte de plus de 15 cm de l'odométrie, nous le rejetons et gardons l'odométrie.</li>
+<li>Le scan du nœud est recalé sur le précédent : une recherche sur une grille à 2 cm (<code>matchScansGrid</code>, ±15 cm et ±0,15 rad autour de l'odométrie) puis un affinage (<code>matchScans</code>). Si le résultat s'écarte de plus de 15 cm de l'odométrie, je le rejette et garde l'odométrie.</li>
 <li>Chaque déplacement est ajouté à un graphe de poses (<code>poseGraph</code>).</li>
-<li>Fermeture de boucle : si un nœud est à moins de 0,6 m d'un nœud plus ancien d'au moins 40 nœuds, nous recalons les deux scans (±0,6 m, ±0,3 rad). Si le score dépasse 0,5, la contrainte est ajoutée.</li>
+<li>Fermeture de boucle : si un nœud est à moins de 0,6 m d'un nœud plus ancien d'au moins 40 nœuds, je recale les deux scans (±0,6 m, ±0,3 rad). Si le score dépasse 0,5, la contrainte est ajoutée.</li>
 <li>Le graphe est optimisé (<code>optimizePoseGraph</code>), puis la carte d'occupation est construite (<code>buildMap</code>).</li>
 </ol>
-<p>Nous avions d'abord essayé la fonction <code>lidarSLAM</code> de MATLAB : elle trouvait de fausses fermetures de boucle et se perdait. La chaîne ci-dessus est la nôtre.</p>
+<p>J'avais d'abord essayé la fonction <code>lidarSLAM</code> de MATLAB : elle trouvait de fausses fermetures de boucle et se perdait. La chaîne ci-dessus est la mienne.</p>
 </div></div></details>
 
 <h2>Erreurs mesurées</h2>
@@ -54,7 +54,7 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--filet);disp
 <div class="zone-svg"><svg id="bars" viewBox="0 0 700 300" width="100%" style="max-width:760px" role="img" aria-label="Erreur moyenne du SLAM et de l'odométrie par circuit"></svg></div>
 <figure><figcaption>Erreur moyenne par circuit, SLAM (bleu) et odométrie seule (rouge).
 <span class="src">Source : slam/resultats/resume.csv (circuits 43 à 48) ; circuit 106 en direct dans le simulateur : notes techniques du dossier slam (0,36 m contre 0,95 m).</span></figcaption></figure>
-<div class="note aveu"><strong>Ce qui ne marche pas encore.</strong> Les longs couloirs se ressemblent : le recalage de scan glisse le long du couloir parce que rien ne l'arrête. Sur le circuit 43, le SLAM (1,33 m) fait moins bien que l'odométrie seule (0,57 m). Sur le circuit 45 (55 m), l'erreur du SLAM reste à 2,18 m. Nous n'avons pas encore résolu ce point.</div>
+<div class="note aveu"><strong>Ce qui ne marche pas encore.</strong> Les longs couloirs se ressemblent : le recalage de scan glisse le long du couloir parce que rien ne l'arrête. Sur le circuit 43, le SLAM (1,33 m) fait moins bien que l'odométrie seule (0,57 m). Sur le circuit 45 (55 m), l'erreur du SLAM reste à 2,18 m. Je n'ai pas encore résolu ce point.</div>
 <script src="data/slam46.js"></script><script src="data/slam_resume.js"></script><script src="js/glossaire_data.js"></script><script src="js/common.js"></script>
 <script>
 var D=SLAM46,N=D.scans.length,cv=$("#cv"),ctx=cv.getContext("2d"),ce=$("#cerr"),cx2=ce.getContext("2d");

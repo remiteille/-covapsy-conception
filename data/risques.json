@@ -7,7 +7,7 @@
   "risques": [
     {"id": "R1", "titre": "Écart entre la simulation et la voiture réelle", "probabilite": 3, "gravite": 4, "criticite": 12, "statut": "partiellement couvert",
      "parade": "Randomisation de domaine pendant l'entraînement (bruit lidar, retard de commande, paramètres de la voiture), vitesse plafonnée au début, plan B : Follow The Gap seul, sans réseau.",
-     "essai": "Grand test sur 30 circuits inédits et notre circuit de référence (93 essais, simulateur 2D) ; plan de tests de la voiture réelle, familles C, D et I (recalage du modèle physique).",
+     "essai": "Grand test sur 30 circuits inédits et mon circuit de référence (93 essais, simulateur 2D) ; plan de tests de la voiture réelle, familles C, D et I (recalage du modèle physique).",
      "exigences": ["E1", "E2", "E7"]},
     {"id": "R2", "titre": "Lidar perturbé (surfaces, lumière, bordures)", "probabilite": 3, "gravite": 3, "criticite": 9, "statut": "ouvert",
      "parade": "Bruit et points manquants (2 %) dans le simulateur ; essai sur la piste réelle à faire.",

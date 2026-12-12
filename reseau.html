@@ -12,9 +12,9 @@
 <body><main>
 <p class="ac">AC31.03 &middot; conception de la décision</p>
 <h1>Le réseau de neurones qui corrige Follow The Gap</h1>
-<div class="voir"><strong class="t">Ce qu'on va voir</strong><p>Un réseau de neurones est une grosse formule dont les coefficients ont été réglés par essais et erreurs, jusqu'à ce qu'elle donne de bonnes réponses. Le nôtre reçoit ce que voit la voiture et propose une petite correction à la décision de l'algorithme de base. Pour le régler, nous avons procédé comme pour dresser un chien : on récompense ce qui marche (avancer) et on pénalise ce qui ne marche pas (toucher un mur), des millions de fois, en simulation. La page montre le calcul du réseau, la boucle d'apprentissage et la courbe de progrès mesurée.</p></div>
+<div class="voir"><strong class="t">Ce qu'on va voir</strong><p>Un réseau de neurones est une grosse formule dont les coefficients ont été réglés par essais et erreurs, jusqu'à ce qu'elle donne de bonnes réponses. Le mien reçoit ce que voit la voiture et propose une petite correction à la décision de l'algorithme de base. Pour le régler, j'ai procédé comme pour dresser un chien : on récompense ce qui marche (avancer) et on pénalise ce qui ne marche pas (toucher un mur), des millions de fois, en simulation. La page montre le calcul du réseau, la boucle d'apprentissage et la courbe de progrès mesurée.</p></div>
 <div class="texte">
-<p>Un réseau entraîné seul met longtemps à apprendre à ne pas toucher les murs. Nous avons donc gardé Follow The Gap, qui sait déjà conduire prudemment, et nous avons entraîné un réseau à <strong>corriger</strong> sa commande. Le réseau reçoit 119 nombres, passe par deux couches de 128 neurones et sort deux nombres entre −1 et 1 : une correction de braquage et une correction de vitesse.</p>
+<p>Un réseau entraîné seul met longtemps à apprendre à ne pas toucher les murs. J'ai donc gardé Follow The Gap, qui sait déjà conduire prudemment, et j'ai entraîné un réseau à <strong>corriger</strong> sa commande. Le réseau reçoit 119 nombres, passe par deux couches de 128 neurones et sort deux nombres entre −1 et 1 : une correction de braquage et une correction de vitesse.</p>
 </div>
 
 <h2>1. Un calcul vers l'avant, couche par couche</h2>
@@ -132,7 +132,7 @@ function resultat(){
  fl(steerB,vB,"cmd",4);fl(steer,v,"act",4);
  el("rect",{x:CX-0.095*S,y:CY-0.2*S,width:0.19*S,height:0.4*S,fill:"#fff",stroke:"#2a2a2a","stroke-width":2,rx:3},t);
  var a1=el("text",{x:10,y:410,"font-size":12,fill:"#555"},t);a1.textContent="longueur des flèches proportionnelle à la vitesse (4,5 m/s = 4 m)";
- if(Math.abs(+$("#vit").value-scn.vitesse)<0.005)$("#controle").innerHTML="Contrôle avec Python : pour cette situation (vitesse "+fr(scn.vitesse,2)+" m/s), <code>ia/hybrid.py</code> a calculé a = ("+fr(scn.action[0],3)+" ; "+fr(scn.action[1],3)+"), braquage final "+fr(scn.steer_deg,2)+" °, vitesse finale "+fr(scn.v,3)+" m/s. Notre calcul JavaScript donne a = ("+fr(a[0],3)+" ; "+fr(a[1],3)+"), "+fr(steer,2)+" ° et "+fr(v,3)+" m/s.";
+ if(Math.abs(+$("#vit").value-scn.vitesse)<0.005)$("#controle").innerHTML="Contrôle avec Python : pour cette situation (vitesse "+fr(scn.vitesse,2)+" m/s), <code>ia/hybrid.py</code> a calculé a = ("+fr(scn.action[0],3)+" ; "+fr(scn.action[1],3)+"), braquage final "+fr(scn.steer_deg,2)+" °, vitesse finale "+fr(scn.v,3)+" m/s. Mon calcul JavaScript donne a = ("+fr(a[0],3)+" ; "+fr(a[1],3)+"), "+fr(steer,2)+" ° et "+fr(v,3)+" m/s.";
  else $("#controle").innerHTML="Vous avez changé la vitesse mesurée : la correction n'est plus celle calculée par Python pour cette situation (vitesse d'origine "+fr(scn.vitesse,2)+" m/s). Remettez le curseur sur "+fr(scn.vitesse,2)+" m/s pour retrouver la valeur de contrôle.";
 }
 function maj(){observer();colorier();resultat()}

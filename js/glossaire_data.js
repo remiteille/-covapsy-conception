@@ -1,7 +1,7 @@
 // Glossaire du site : terme affiché -> [définition courte, variantes reconnues dans le texte]
 window.GLOSS = [
  ["lidar","Capteur qui mesure des distances : un petit phare qui tourne, envoie de la lumière invisible et mesure le temps qu'elle met à revenir après avoir touché un mur.",["lidar"]],
- ["faisceau","Une direction de mesure du lidar. Nous en gardons 57, un tous les 5 degrés.",["faisceaux","faisceau"]],
+ ["faisceau","Une direction de mesure du lidar. J'en garde 57, un tous les 5 degrés.",["faisceaux","faisceau"]],
  ["scan","Un tour complet de mesures du lidar : une liste de distances, une par direction.",["scans","scan"]],
  ["odométrie","Estimer où l'on est en comptant les tours de roue et en suivant le cap. Simple, mais l'erreur s'accumule.",["odométrie"]],
  ["centrale inertielle","Petit capteur qui mesure les rotations et les accélérations, comme celui d'un téléphone. Il donne le cap de la voiture.",["centrale inertielle"]],
@@ -22,12 +22,12 @@ window.GLOSS = [
  ["observation","Les nombres que reçoit le réseau à chaque instant : distances, vitesse, dernières actions, commande de Follow The Gap.",["observation","observations"]],
  ["braquage","Angle des roues avant. Positif vers la gauche sur les schémas du site, limité à 20 degrés.",["braquage"]],
  ["Webots","Logiciel de simulation 3D de robots avec une physique réaliste : la voiture y roule comme dans la réalité, mais virtuellement.",["Webots"]],
- ["simulateur 2D","Notre simulateur maison vu de dessus, très rapide, qui sert à entraîner le réseau avant de passer à Webots.",["simulateur 2D"]],
+ ["simulateur 2D","Mon simulateur maison vu de dessus, très rapide, qui sert à entraîner le réseau avant de passer à Webots.",["simulateur 2D"]],
  ["MATLAB","Logiciel de calcul scientifique utilisé ici pour le SLAM et les figures.",["MATLAB"]],
  ["Raspberry Pi 5","Petit ordinateur de la taille d'une carte bancaire qui exécutera le pilote sur la voiture.",["Raspberry Pi 5","Pi 5","Pi"]],
  ["Nucleo","Petite carte à microcontrôleur qui commande directement le moteur et le servo.",["Nucleo"]],
  ["servo","Petit moteur de position : il tourne à un angle demandé. Ici, il oriente les roues avant.",["servo"]],
- ["TT-02","Châssis de voiture télécommandée Tamiya sur lequel nous construisons.",["TT-02","TT02"]],
+ ["TT-02","Châssis de voiture télécommandée Tamiya sur lequel je construis.",["TT-02","TT02"]],
  ["NiMH","Type de batterie rechargeable. Le règlement impose 7,2 V et 5000 mAh au plus.",["NiMH"]],
  ["gabarit","Dimensions maximales et minimales imposées à la voiture : longueur, largeur, hauteur.",["gabarit"]],
  ["exigence","Une chose que la voiture doit savoir faire ou respecter, écrite dans le cahier des charges.",["exigences","exigence"]],

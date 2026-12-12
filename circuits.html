@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Comment nous fabriquons les circuits d'entraînement</title>
+<title>Comment je fabrique les circuits d'entraînement</title>
 <link rel="stylesheet" href="css/site.css">
 <style>
 .cols{display:grid;grid-template-columns:minmax(300px,640px) 1fr;gap:1.2rem;align-items:start}@media (max-width:900px){.cols{grid-template-columns:1fr}}
@@ -13,16 +13,16 @@
 </style></head>
 <body><main>
 <p class="ac">AC31.03 &middot; conception de l'entraînement</p>
-<h1>Comment nous fabriquons les circuits d'entraînement</h1>
-<div class="voir"><strong class="t">Ce qu'on va voir</strong><p>Un apprenti conducteur ne s'entraîne pas toujours sur la même route. Nous faisons pareil avec la voiture : un programme dessine des pistes inédites, des plus faciles aux plus étroites, et la voiture s'entraîne dessus. Vous pouvez fabriquer un circuit étape par étape et choisir sa difficulté, puis voir le pilote rouler sur trois d'entre eux.</p></div>
+<h1>Comment je fabrique les circuits d'entraînement</h1>
+<div class="voir"><strong class="t">Ce qu'on va voir</strong><p>Un apprenti conducteur ne s'entraîne pas toujours sur la même route. Je fais pareil avec la voiture : un programme dessine des pistes inédites, des plus faciles aux plus étroites, et la voiture s'entraîne dessus. Vous pouvez fabriquer un circuit étape par étape et choisir sa difficulté, puis voir le pilote rouler sur trois d'entre eux.</p></div>
 <div class="texte">
-<p>Pour apprendre à conduire, il faut des routes, et beaucoup. Nous ne pouvons pas en dessiner des milliers à la main : un petit programme les invente au hasard. Il pose des cases sur une grille, suit le contour de cet assemblage, arrondit les coins, place un mur de chaque côté et, parfois, ajoute un petit obstacle. Chaque circuit est tiré à partir d'un nombre (la graine) et d'une difficulté entre 0 et 1.</p>
+<p>Pour apprendre à conduire, il faut des routes, et beaucoup. Je ne peux pas en dessiner des milliers à la main : un petit programme les invente au hasard. Il pose des cases sur une grille, suit le contour de cet assemblage, arrondit les coins, place un mur de chaque côté et, parfois, ajoute un petit obstacle. Chaque circuit est tiré à partir d'un nombre (la graine) et d'une difficulté entre 0 et 1.</p>
 </div>
 
 <h2>Pourquoi des circuits aléatoires</h2>
 <div class="texte">
-<p>Le règlement interdit de donner la forme de la piste à la voiture avant la course : le tracé n'est connu que le jour même. Si nous entraînions le réseau sur un seul circuit, il apprendrait ce circuit par cœur, comme un élève qui récite une copie sans comprendre. En lui faisant rouler sur des circuits toujours nouveaux, il doit apprendre à lire ce que voit le lidar, quelle que soit la piste.</p>
-<p>Nous vérifions ensuite sur des circuits qu'il n'a jamais vus : 30 circuits tirés avec les graines 50001 à 50030 (difficulté de 0,2 à 1) et notre circuit de référence, soit les 93 essais du grand test.</p>
+<p>Le règlement interdit de donner la forme de la piste à la voiture avant la course : le tracé n'est connu que le jour même. Si j'entraînais le réseau sur un seul circuit, il apprendrait ce circuit par cœur, comme un élève qui récite une copie sans comprendre. En lui faisant rouler sur des circuits toujours nouveaux, il doit apprendre à lire ce que voit le lidar, quelle que soit la piste.</p>
+<p>Je vérifie ensuite sur des circuits qu'il n'a jamais vus : 30 circuits tirés avec les graines 50001 à 50030 (difficulté de 0,2 à 1) et mon circuit de référence, soit les 93 essais du grand test.</p>
 </div>
 
 <h2>Fabriquer un circuit, étape par étape</h2>
