@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comment nous fabriquons les circuits d'entraînement</title>
+<link rel="stylesheet" href="css/site.css">
+<style>
+.cols{display:grid;grid-template-columns:minmax(300px,640px) 1fr;gap:1.2rem;align-items:start}@media (max-width:900px){.cols{grid-template-columns:1fr}}
+.etapes{display:flex;flex-wrap:wrap;gap:.3rem}
+.etapes button{padding:.3rem .6rem}
+.fiche{border:1px solid var(--filet);background:#fff;padding:.5rem .9rem;font-size:.96rem}
+.fiche table{margin:.2rem 0}
+#sv g.couche{transition:opacity .4s ease-out}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1.2rem}
+</style></head>
+<body><main>
+<p class="ac">AC31.03 &middot; conception de l'entraînement</p>
+<h1>Comment nous fabriquons les circuits d'entraînement</h1>
+<div class="voir"><strong class="t">Ce qu'on va voir</strong><p>Un apprenti conducteur ne s'entraîne pas toujours sur la même route. Nous faisons pareil avec la voiture : un programme dessine des pistes inédites, des plus faciles aux plus étroites, et la voiture s'entraîne dessus. Vous pouvez fabriquer un circuit étape par étape et choisir sa difficulté, puis voir le pilote rouler sur trois d'entre eux.</p></div>
+<div class="texte">
+<p>Pour apprendre à conduire, il faut des routes, et beaucoup. Nous ne pouvons pas en dessiner des milliers à la main : un petit programme les invente au hasard. Il pose des cases sur une grille, suit le contour de cet assemblage, arrondit les coins, place un mur de chaque côté et, parfois, ajoute un petit obstacle. Chaque circuit est tiré à partir d'un nombre (la graine) et d'une difficulté entre 0 et 1.</p>
+</div>
+
+<h2>Pourquoi des circuits aléatoires</h2>
+<div class="texte">
+<p>Le règlement interdit de donner la forme de la piste à la voiture avant la course : le tracé n'est connu que le jour même. Si nous entraînions le réseau sur un seul circuit, il apprendrait ce circuit par cœur, comme un élève qui récite une copie sans comprendre. En lui faisant rouler sur des circuits toujours nouveaux, il doit apprendre à lire ce que voit le lidar, quelle que soit la piste.</p>
+<p>Nous vérifions ensuite sur des circuits qu'il n'a jamais vus : 30 circuits tirés avec les graines 50001 à 50030 (difficulté de 0,2 à 1) et la piste officielle, soit les 93 essais du grand test.</p>
+</div>
+
+<h2>Fabriquer un circuit, étape par étape</h2>
+<div class="commandes">
+<label>Difficulté <input type="range" id="diff" min="0" max="1" step="0.1" value="0.6" aria-describedby="vd"></label> <span class="val" id="vd"></span>
+<button type="button" id="autre">Autre circuit</button>
+</div>
+<div class="commandes">
+<span class="etapes" id="etapes" role="group" aria-label="Étapes de la fabrication"></span>
+<button type="button" id="prec">Étape précédente</button><button type="button" id="suiv">Étape suivante</button><button type="button" id="lect">Lecture</button>
+</div>
+<div class="cols">
+<div class="zone-svg"><svg id="sv" viewBox="0 0 640 560" width="100%" role="img" aria-label="Circuit aléatoire en cours de fabrication"></svg></div>
+<div>
+<h3 id="titre-e"></h3><p id="texte-e" aria-live="polite"></p>
+<div class="fiche"><table id="fiche"></table></div>
+</div>
+</div>
+<figure><figcaption>Vrais circuits produits par <code>ia/trackgen.py</code> (36 circuits exportés : 11 niveaux de difficulté, 3 graines chacun, plus 3 circuits d'entraînement). 0 = voie large et circuit simple, 1 = voie étroite et sinueuse. Les cases en gris clair sont celles de la grille ; l'échelle est en mètres.
+<span class="src">Source : ia/trackgen.py (fonction generate), export par site/outils/export_circuits.py dans data/circuits.js. Les étapes sont recalculées avec les mêmes tirages que generate() et vérifiées identiques.</span></figcaption></figure>
+
+<h2>Les règles et les chiffres du programme</h2>
+<div class="texte">
+<p>Tous ces nombres sont ceux de <code>ia/trackgen.py</code>.</p>
+<ul>
+<li><strong>Voie.</strong> La largeur est tirée entre 1,3 − 0,5·d et 1,8 − 0,7·d (d est la difficulté), puis bornée entre 0,8 et 1,8 m. Les murs font 10 cm d'épaisseur. Le règlement impose au moins 0,8 m.</li>
+<li><strong>Cases.</strong> Une case mesure la largeur de voie + 0,2 m + un nombre tiré entre 0,3 et 0,9 m. Elle est donc toujours plus large que la voie : deux portions de piste voisines ne peuvent jamais se toucher. La grille fait de 3×3 à 6×6 cases selon la difficulté, et l'assemblage grandit case par case sans trou ni pincement.</li>
+<li><strong>Virages.</strong> Le rayon de la ligne centrale est tiré entre w/2 + 0,25 m et la demi-case. Il est au moins égal à la demi-voie plus 0,25 m, pour que la voiture puisse tourner.</li>
+<li><strong>Longueur.</strong> Un tour doit faire entre 12 et 60 m. Sinon le programme recommence (50 essais au plus).</li>
+<li><strong>Sens.</strong> Horaire ou antihoraire, tiré à pile ou face.</li>
+<li><strong>Obstacles.</strong> Avec une probabilité de 0,5·d + 0,1, le circuit a des obstacles : de 0 à 3, collés à un mur sur une partie droite, qui rétrécissent la voie (profondeur de 0,12 m jusqu'à w − 0,7 m, longueur de 15 à 40 cm). Deux obstacles sont à 2 m au moins l'un de l'autre, et loin du départ, sinon la chicane serait infranchissable.</li>
+</ul>
+<p>La difficulté du circuit numéro c vaut 0,3 + 0,7 × frac(0,618·c), où frac garde la partie après la virgule. Le nombre 0,618 est celui du nombre d'or : les valeurs successives se répartissent régulièrement entre 0,3 et 1 sans jamais retomber dans le même ordre, de sorte que toutes les difficultés reviennent sans cycle. La graine du circuit c est 900000 + c.</p>
+<p>Dans Webots, trois voitures roulent ensemble sur la même piste, qui doit faire au moins 7 m par voiture (21 m pour trois). Sinon les voitures se bloquent les unes les autres, et le programme tire un autre circuit. Un nouveau circuit est construit toutes les 240 s simulées.</p>
+</div>
+<div class="note">Les circuits du simulateur 2D sont tirés par le même programme : seul le lidar et la physique changent.</div>
+
+<h2>Le pilote sur des circuits aléatoires, dans Webots</h2>
+<div class="texte"><p>Trois circuits tirés comme à l'entraînement, du plus simple au plus étroit. Les trois voitures sont pilotées par le pilote hybride (Follow The Gap corrigé par le réseau, mode déterministe). Le dernier circuit a une voie de 0,82 m, à peine plus large que le minimum du règlement, avec un obstacle.</p></div>
+<div class="grille" id="webots"></div>
+<script src="data/circuits.js"></script><script src="js/glossaire_data.js"></script><script src="js/common.js"></script>
+<script>
+var VID=[["webots_circuit_d03","Difficulté 0,30","circuit n° 0, graine 900000, voie 1,16 m, tour de 23,1 m, sans obstacle"],["webots_circuit_d06","Difficulté 0,59","circuit n° 67, graine 900067, voie 1,31 m, tour de 33,8 m, 2 obstacles"],["webots_circuit_d10","Difficulté 1,00","circuit n° 144, graine 900144, voie 0,82 m, tour de 30,5 m, 1 obstacle"]];
+var G=$("#webots");VID.forEach(function(v){var f=document.createElement("figure");f.innerHTML='<video controls preload="none" playsinline poster="medias/'+v[0]+'.jpg" src="medias/'+v[0]+'.mp4" aria-label="'+v[1]+', trois voitures vues de dessus"></video><figcaption><strong>'+v[1]+'</strong> : '+v[2]+'.<span class="src">Source : Webots R2025a, circuit généré par ia/trackgen.py, site/outils/creer_monde_circuit.py ; enregistrement site/outils/capture_webots.py</span></figcaption>';G.appendChild(f)});
+var S=$("#sv"),CI=CIRCUITS,cur=null,etape=0,tm=null,sel=[];
+var ETAPES=[
+["1. Poser des cases","Le programme part d'une case de la grille et en ajoute une voisine à chaque tirage, en refusant toute case qui créerait un trou ou un pincement. Le nombre de cases dépend de la difficulté : plus elle est haute, plus l'assemblage est grand."],
+["2. Suivre le contour","Le contour extérieur de l'assemblage est un polygone à angles droits. Il devient la ligne centrale du circuit : la voiture roulera au milieu."],
+["3. Arrondir les coins","Chaque coin est remplacé par un quart de cercle. Le rayon est toujours supérieur à la demi-voie plus 25 cm, sinon la voiture ne passerait pas le virage."],
+["4. Poser les murs","De chaque côté de la ligne centrale, à la demi-voie, un mur de 10 cm d'épaisseur. La largeur de la voie dépend de la difficulté (plus étroit quand elle monte)."],
+["5. Ajouter des obstacles et le départ","Selon la difficulté, de petits obstacles sont collés à un mur sur une partie droite. Le départ est aussi sur une partie droite. Le circuit est prêt à être importé dans le simulateur."]];
+var bt=$("#etapes");ETAPES.forEach(function(e,i){var b=document.createElement("button");b.type="button";b.textContent=i+1;b.title=e[0];b.setAttribute("aria-label","Étape "+(i+1));b.onclick=function(){stop();etape=i;maj()};bt.appendChild(b)});
+$("#prec").onclick=function(){stop();etape=Math.max(0,etape-1);maj()};$("#suiv").onclick=function(){stop();etape=Math.min(4,etape+1);maj()};
+function stop(){clearInterval(tm);tm=null;$("#lect").textContent="Lecture"}
+$("#lect").onclick=function(){if(tm){stop();return}if(etape>=4)etape=0;maj();$("#lect").textContent="Pause";tm=setInterval(function(){if(etape<4){etape++;maj()}else stop()},reduit?3500:2200)};
+function liste(){var d=+$("#diff").value;sel=CI.filter(function(c){return Math.abs(c.difficulte-d)<0.051});if(!sel.length)sel=CI}
+function choisir(nouveau){liste();if(nouveau||!cur||sel.indexOf(cur)<0){var autres=sel.filter(function(c){return c!==cur});cur=(autres.length?autres:sel)[Math.floor(Math.random()*(autres.length?autres.length:sel.length))]}etape=0;stop();construire();maj()}
+$("#diff").oninput=function(){$("#vd").textContent=fr(+this.value,1);choisir(true)};
+$("#autre").onclick=function(){choisir(true)};
+function off(P,d){var n=P.length,R=[];for(var i=0;i<n;i++){var a=P[(i+n-1)%n],b=P[(i+1)%n],tx=b[0]-a[0],ty=b[1]-a[1],l=Math.hypot(tx,ty)||1;R.push([P[i][0]-ty/l*d,P[i][1]+tx/l*d])}return R}
+var X,Y,couches;
+function construire(){
+ S.innerHTML="";var c=cur,all=[];
+ var W=0.1,w=c.voie,wal=[off(c.centre,w/2),off(c.centre,w/2+W),off(c.centre,-w/2),off(c.centre,-w/2-W)];
+ wal.forEach(function(p){p.forEach(function(q){all.push(q)})});c.contour.forEach(function(q){all.push(q)});
+ var xs=all.map(function(p){return p[0]}),ys=all.map(function(p){return p[1]}),x0=Math.min.apply(null,xs)-0.4,x1=Math.max.apply(null,xs)+0.4,y0=Math.min.apply(null,ys)-0.4,y1=Math.max.apply(null,ys)+0.4;
+ var sc=Math.min(600/(x1-x0),500/(y1-y0)),ox=(640-(x1-x0)*sc)/2,oy=(520-(y1-y0)*sc)/2+10;
+ X=function(x){return ox+(x-x0)*sc};Y=function(y){return 530-(oy+(y-y0)*sc)};
+ function path(P,close){return P.map(function(p,i){return(i?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)}).join("")+(close?"Z":"")}
+ couches=[];function couche(){var g=el("g",{"class":"couche"},S);couches.push(g);return g}
+ // grille (etape 1) : cases
+ var g1=couche();var g=c.case;
+ c.cases.forEach(function(ij){var x=ij[0]*g,y=ij[1]*g;el("rect",{x:X(x),y:Y(y+g),width:g*sc,height:g*sc,fill:"#e2e6ea",stroke:"#fff","stroke-width":2},g1)});
+ // echelle 1 m
+ var ec=el("g",{},S);el("line",{x1:20,y1:545,x2:20+sc,y2:545,stroke:"#2a2a2a","stroke-width":3},ec);var te=el("text",{x:20,y:538,"font-size":14},ec);te.textContent="1 m";
+ // etape 2 : contour (polygone)
+ var g2=couche();el("path",{d:path(c.contour,true),fill:"none",stroke:"#4a5a6a","stroke-width":3},g2);c.contour.forEach(function(p){el("circle",{cx:X(p[0]),cy:Y(p[1]),r:4,fill:"#4a5a6a"},g2)});
+ // etape 3 : ligne centrale arrondie
+ var g3=couche();el("path",{d:path(c.centre,true),fill:"none",stroke:"#2a2a2a","stroke-width":2.4},g3);
+ // etape 4 : murs
+ var g4=couche();el("path",{d:path(wal[0],true)+path(wal[1].slice().reverse(),true),fill:"#5b7088","fill-rule":"evenodd"},g4);el("path",{d:path(wal[2],true)+path(wal[3].slice().reverse(),true),fill:"#7d7d76","fill-rule":"evenodd"},g4);
+ // etape 5 : obstacles et depart
+ var g5=couche();c.obstacles.forEach(function(o){el("path",{d:path(o,true),fill:"#8a7e6a",stroke:"#5a5244","stroke-width":1.5},g5)});
+ var s=c.depart,a=c.cap,L=0.9;el("circle",{cx:X(s[0]),cy:Y(s[1]),r:6,fill:"#2a2a2a"},g5);el("line",{x1:X(s[0]),y1:Y(s[1]),x2:X(s[0]+L*Math.cos(a)),y2:Y(s[1]+L*Math.sin(a)),stroke:"#2a2a2a","stroke-width":3,"marker-end":"url(#fl)"},g5);
+ var df=el("defs",{},S),mk=el("marker",{id:"fl",markerWidth:8,markerHeight:8,refX:6,refY:3,orient:"auto"},df);el("path",{d:"M0,0 L6,3 L0,6 z",fill:"#2a2a2a"},mk);
+ var tt=el("text",{x:X(s[0])+8,y:Y(s[1])+20,"font-size":14,"font-style":"italic",fill:"#2a2a2a"},g5);tt.textContent="départ, sens "+(c.sens==="inverse"?"inversé (tiré au hasard)":"du tracé");
+ // annotation largeur (etape 4)
+ var an=couche();var m=c.centre[Math.floor(c.centre.length/8)];
+}
+var fich=$("#fiche");
+function maj(){
+ Array.prototype.forEach.call(bt.children,function(b,i){b.className=i===etape?"actif":""});$("#prec").disabled=etape===0;$("#suiv").disabled=etape===4;
+ $("#titre-e").textContent=ETAPES[etape][0];$("#texte-e").textContent=ETAPES[etape][1];
+ // couches visibles : etape 1 = cases ; 2 = cases + contour ; 3 = cases estompees + centre ; 4 = centre estompe + murs ; 5 = murs + obstacles
+ var o=[[1,0,0,0,0],[1,1,0,0,0],[0.5,0.25,1,0,0],[0.25,0,0.5,1,0],[0,0,0.35,1,1]][etape];
+ couches.slice(0,5).forEach(function(g,i){g.style.opacity=o[i]});
+ var c=cur,nb=c.obstacles.length;
+ fich.innerHTML="<tr><td>graine</td><td class='n'>"+c.graine+"</td></tr><tr><td>difficulté</td><td class='n'>"+fr(c.difficulte,2)+"</td></tr>"+(c.circuit!==null?"<tr><td>circuit d'entraînement n°</td><td class='n'>"+c.circuit+"</td></tr>":"")+
+ "<tr><td>cases de la grille</td><td class='n'>"+c.cases.length+" (grille "+c.nx+"×"+c.ny+", case de "+fr(c.case,2)+" m)</td></tr>"+
+ (etape>=2?"<tr><td>rayon des virages</td><td class='n'>"+fr(c.rayon,2)+" m</td></tr>":"")+
+ (etape>=2?"<tr><td>longueur d'un tour</td><td class='n'>"+fr(c.tour,1)+" m</td></tr>":"")+
+ (etape>=3?"<tr><td>largeur de voie</td><td class='n'>"+fr(c.voie,2)+" m</td></tr>":"")+
+ (etape>=4?"<tr><td>obstacles</td><td class='n'>"+nb+(nb?" (probabilité d'en avoir : "+fr(c.p_obstacle,2)+")":" (probabilité d'en avoir : "+fr(c.p_obstacle,2)+")")+"</td></tr><tr><td>sens</td><td class='n'>"+(c.sens==="inverse"?"inversé":"direct")+" (pile ou face)</td></tr>":"")+
+ "<tr><td>tours à ≥ 7 m par voiture</td><td class='n'>"+(c.tour>=21?"3 voitures possibles":"moins de 3 voitures")+"</td></tr>";
+}
+$("#vd").textContent=fr(0.6,1);choisir(true);
+</script></main></body></html>

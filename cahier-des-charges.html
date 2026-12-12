@@ -12,7 +12,7 @@
 @media (max-width:760px){.cols{grid-template-columns:1fr}}
 .fam{display:flex;flex-direction:column;gap:.3rem;margin-top:.5rem}
 .fam div{border:1px solid var(--filet);padding:.3rem .6rem;background:#fff;font-size:.93rem;transition:background .25s,border-color .25s,opacity .25s}
-.fam div.on{background:#fff4d6;border-color:#b58900}
+.fam div.on{background:#e9edf1;border-color:#4f6b84}
 .fam div.off{opacity:.45}
 .fam .nb{font-family:var(--mono);color:var(--gris)}
 #verdict{font-family:var(--mono);font-size:1rem;margin:.3rem 0}
@@ -38,7 +38,7 @@
 <figure><figcaption><span id="legende-e">Choisissez une exigence.</span><span class="src">Source : analyse fonctionnelle du projet (docs/01_architecture.md, docs/02_materiel.md) ; exigences du cahier des charges.</span></figcaption></figure>
 
 <h2>Familles de tests liées</h2>
-<div class="texte"><p>Le plan de tests de la voiture réelle (Raspberry Pi 5) contient 51 tests répartis en 9 familles. Les tests ne sont pas encore faits : la colonne de statut est vide. Un compteur indique le nombre de tests de chaque famille ; la famille G (caméra) ne répond à aucune exigence, la caméra n'étant pas utilisée.</p></div>
+<div class="texte"><p>Le plan de tests de la voiture réelle (Raspberry Pi 5) contient 51 tests répartis en 9 familles. La voiture réelle n'a pas encore été livrée, donc aucun test n'est fait : la colonne de statut est vide. Un compteur indique le nombre de tests de chaque famille ; la famille G (caméra) ne répond à aucune exigence, la caméra n'étant pas utilisée.</p></div>
 <div class="fam" id="fam"></div>
 <p class="note" id="note-tests"></p>
 <figure><figcaption>Familles de tests du plan de la voiture réelle.<span class="src">Source : docs/livrables/Plan_de_tests_voiture_reelle_Pi5.xlsx, feuille « Tests » (data/tests.js).</span></figcaption></figure>
@@ -87,7 +87,7 @@ TESTS.forEach(function(c){var k=c.categorie.charAt(0);cats[k]=c;var d=document.c
 function choisir(i){
  sel=i;var e=E[i];
  Array.prototype.forEach.call(ul.querySelectorAll("button"),function(b,j){b.setAttribute("aria-pressed",j===i?"true":"false")});
- FN.forEach(function(f){var on=e[2].indexOf(f[0])>=0;var b=boites[f[0]];b.r.setAttribute("fill",on?"#fff4d6":"#fff");b.r.setAttribute("stroke-width",on?4:1.5);b.g.setAttribute("opacity",on?1:.35)});
+ FN.forEach(function(f){var on=e[2].indexOf(f[0])>=0;var b=boites[f[0]];b.r.setAttribute("fill",on?"#e9edf1":"#fff");b.r.setAttribute("stroke-width",on?4:1.5);b.g.setAttribute("opacity",on?1:.35)});
  var n=0,ids=[];Object.keys(cats).forEach(function(k){var on=e[3].indexOf(k)>=0;cats[k].el.className=on?"on":"off";if(on){n+=cats[k].tests.length}});
  $("#legende-e").textContent=e[0]+" : "+e[1]+". Fonctions : "+e[2].join(", ")+". "+(e[3].length?"Familles de tests : "+e[3].join(", ")+" ("+n+" tests).":"Aucune famille du plan de tests : cette exigence se vérifie par une mesure directe de la voiture.");
  $("#note-tests").textContent=e[3].length?e[0]+" est vérifiée par "+n+" des 51 tests (certains tests peuvent servir à plusieurs exigences).":e[0]+" n'a pas de test dans le plan : le gabarit se contrôle au mètre ruban et au gabarit de l'homologation statique.";
@@ -112,13 +112,13 @@ function dessiner(){
  el("line",{x1:ox+400*s*0.5,y1:30,x2:ox+400*s*0.5,y2:165,stroke:"#9d9a8c","stroke-dasharray":"4 3"},svg);
  el("line",{x1:ox+480*s*0.5,y1:30,x2:ox+480*s*0.5,y2:165,stroke:"#9d9a8c","stroke-dasharray":"4 3"},svg);
  var k=0.45;
- el("rect",{x:ox,y:cy-l*k/2,width:L*k,height:l*k,fill:all?"#e1eddc":"#f3dcdc",stroke:all?"var(--ok)":"var(--ko)","stroke-width":2.5},svg);
+ el("rect",{x:ox,y:cy-l*k/2,width:L*k,height:l*k,fill:all?"#e4e9e6":"#eddede",stroke:all?"var(--ok)":"var(--ko)","stroke-width":2.5},svg);
  // roues
  [0.15,0.8].forEach(function(p){[-1,1].forEach(function(sg){el("rect",{x:ox+L*k*p-12,y:cy+sg*l*k/2-(sg>0?0:6),width:24,height:6,fill:"#444"},svg)})});
  el("circle",{cx:ox+L*k*0.7,cy:cy,r:9,fill:"var(--acq)"},svg);
  var a=el("text",{x:ox+L*k*0.7+13,y:cy+4,"font-size":12,fill:"var(--acq)"},svg);a.textContent="lidar";
- var tl=el("text",{x:ox+L*k/2,y:cy+l*k/2+22,"font-size":14,"text-anchor":"middle"},svg);tl.setAttribute("class","v");tl.textContent="L = "+L+" mm [400 ; 480]";tl.setAttribute("fill",oks.L?"#2a2a2a":"#a23b3b");
- var tw=el("text",{x:ox+L*k+10,y:cy+4,"font-size":14},svg);tw.textContent="l = "+l+" mm [160 ; 190]";tw.setAttribute("fill",oks.l?"#2a2a2a":"#a23b3b");
+ var tl=el("text",{x:ox+L*k/2,y:cy+l*k/2+22,"font-size":14,"text-anchor":"middle"},svg);tl.setAttribute("class","v");tl.textContent="L = "+L+" mm [400 ; 480]";tl.setAttribute("fill",oks.L?"#2a2a2a":"#7d5f5f");
+ var tw=el("text",{x:ox+L*k+10,y:cy+4,"font-size":14},svg);tw.textContent="l = "+l+" mm [160 ; 190]";tw.setAttribute("fill",oks.l?"#2a2a2a":"#7d5f5f");
  // vue de cote : y sol = 300
  var gy=300;
  var t2=el("text",{x:ox,y:195,"font-size":15,"font-weight":600},svg);t2.textContent="Vue de côté (L × h)";
@@ -128,9 +128,9 @@ function dessiner(){
  el("line",{x1:ox-10,y1:gy-190*k,x2:ox+520*k+30,y2:gy-190*k,stroke:"#9d9a8c","stroke-dasharray":"4 3"},svg);
  var m1=el("text",{x:ox+520*k+34,y:gy-115*k+4,"font-size":12,fill:"#6a6a64"},svg);m1.textContent="115";
  var m2=el("text",{x:ox+520*k+34,y:gy-190*k+4,"font-size":12,fill:"#6a6a64"},svg);m2.textContent="190";
- el("rect",{x:ox,y:gy-h*k,width:L*k,height:h*k-14*k,fill:all?"#e1eddc":"#f3dcdc",stroke:all?"var(--ok)":"var(--ko)","stroke-width":2.5,rx:6},svg);
+ el("rect",{x:ox,y:gy-h*k,width:L*k,height:h*k-14*k,fill:all?"#e4e9e6":"#eddede",stroke:all?"var(--ok)":"var(--ko)","stroke-width":2.5,rx:6},svg);
  [0.15,0.8].forEach(function(p){el("circle",{cx:ox+L*k*p,cy:gy-14*k*1.6,r:14*k*1.6,fill:"#444"},svg)});
- var th=el("text",{x:ox+L*k/2,y:gy-h*k/2,"font-size":14,"text-anchor":"middle"},svg);th.textContent="h = "+h+" mm [115 ; 190]";th.setAttribute("fill",oks.h?"#2a2a2a":"#a23b3b");
+ var th=el("text",{x:ox+L*k/2,y:gy-h*k/2,"font-size":14,"text-anchor":"middle"},svg);th.textContent="h = "+h+" mm [115 ; 190]";th.setAttribute("fill",oks.h?"#2a2a2a":"#7d5f5f");
  // annotation main
  var an=el("text",{x:520,y:230,"font-size":14,"font-style":"italic",fill:"#555"},svg);an.textContent="mât de caméra : 400 mm au plus";
  el("path",{d:"M 590 238 Q 600 262 560 270",fill:"none",stroke:"#555","marker-end":"url(#fl)"},svg);

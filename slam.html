@@ -11,21 +11,22 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--filet);disp
 <p class="ac">AC31.03 &middot; conception de la localisation</p>
 <h1>SLAM : construire la carte pendant que la voiture roule</h1>
 <div class="voir"><strong class="t">Ce qu'on va voir</strong><p>Imaginez dessiner le plan d'une maison en la visitant dans le noir avec une lampe torche, en comptant vos pas. Au bout d'un moment, vos pas comptés vous ont un peu égaré et le plan est de travers. Dès que vous reconnaissez une pièce déjà visitée, vous corrigez tout le plan d'un coup. C'est le SLAM. Ici, la voiture fait deux tours de piste et la carte se construit à chaque mesure du lidar.</p></div>
+<div class="note aveu"><strong>Ceci est un test.</strong> Les scans et l'odométrie de cette page sont fabriqués à partir de ce que fait la voiture dans le simulateur Webots ; la voiture réelle n'a pas encore été livrée et aucune mesure n'a été faite dessus. Nous ne garderons la cartographie dans le projet que si l'essai sur la vraie voiture est convaincant.</div>
 <div class="texte">
 <p>Le SLAM (cartographie et localisation simultanées) sert à savoir où se trouve la voiture et à dessiner les murs vus par le lidar. Seule, l'odométrie (tours de roue et cap de la centrale inertielle) dérive : l'erreur de position grandit à chaque mètre. Le SLAM recale chaque scan sur le précédent, note les endroits déjà vus, puis corrige toute la trajectoire d'un coup en optimisant un graphe de poses.</p>
-<p>L'animation rejoue deux tours du circuit 46 (15 m de long). Nous connaissons la position réelle de la voiture parce que c'est un circuit simulé : c'est ce qui permet de mesurer l'erreur.</p>
+<p>L'animation rejoue deux tours du circuit 46 (15 m de long). Nous connaissons la position exacte de la voiture parce que c'est un circuit simulé : c'est ce qui permet de mesurer l'erreur.</p>
 </div>
 <div class="commandes">
 <button type="button" id="play">Lecture</button><button type="button" id="rst">Recommencer</button><button type="button" id="opt" disabled>Optimiser le graphe de poses</button>
 <label>Vitesse <select id="vit"><option value="1">× 1 (4 scans/s)</option><option value="3" selected>× 3</option><option value="8">× 8</option></select></label>
-<label><input type="checkbox" id="mur"> murs réels (vérité)</label>
+<label><input type="checkbox" id="mur"> murs exacts (vérité)</label>
 </div>
 <div class="commandes"><label>Position <input type="range" id="pos" min="0" max="99" value="0" style="min-width:300px"></label> <span class="val" id="npos"></span></div>
 <div class="cols">
 <div><canvas id="cv" width="800" height="700" role="img" aria-label="Carte en construction et trajectoires"></canvas>
 <canvas id="cerr" width="800" height="200" role="img" aria-label="Erreur de position selon le scan" style="margin-top:.6rem"></canvas></div>
 <div>
-<p class="leg"><span class="t" style="border-color:var(--ok)"></span>trajectoire réelle (vérité)<br>
+<p class="leg"><span class="t" style="border-color:var(--ok)"></span>trajectoire exacte (vérité)<br>
 <span class="t" style="border-color:var(--act);border-top-style:dotted"></span>odométrie seule<br>
 <span class="t" style="border-color:var(--acq)"></span>trajectoire corrigée par le SLAM<br>
 <span class="t" style="border-color:#555;border-top-width:6px;opacity:.5"></span>points des scans accumulés</p>
@@ -48,11 +49,11 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--filet);disp
 </div></div></details>
 
 <h2>Erreurs mesurées</h2>
-<div class="texte"><p>Erreur moyenne de position (distance entre la position estimée et la position réelle, moyennée sur tous les nœuds). Le SLAM fait mieux que l'odométrie sur cinq circuits sur six, et nettement mieux en temps réel sur le circuit 106.</p></div>
+<div class="texte"><p>Erreur moyenne de position (distance entre la position estimée et la position exacte, moyennée sur tous les nœuds). Le SLAM fait mieux que l'odométrie sur cinq circuits sur six, et nettement mieux en direct sur le circuit 106.</p></div>
 <table id="tab"></table>
 <div class="zone-svg"><svg id="bars" viewBox="0 0 700 300" width="100%" style="max-width:760px" role="img" aria-label="Erreur moyenne du SLAM et de l'odométrie par circuit"></svg></div>
 <figure><figcaption>Erreur moyenne par circuit, SLAM (bleu) et odométrie seule (rouge).
-<span class="src">Source : slam/resultats/resume.csv (circuits 43 à 48) ; circuit 106 en temps réel : notes techniques du dossier slam (0,36 m contre 0,95 m).</span></figcaption></figure>
+<span class="src">Source : slam/resultats/resume.csv (circuits 43 à 48) ; circuit 106 en direct dans le simulateur : notes techniques du dossier slam (0,36 m contre 0,95 m).</span></figcaption></figure>
 <div class="note aveu"><strong>Ce qui ne marche pas encore.</strong> Les longs couloirs se ressemblent : le recalage de scan glisse le long du couloir parce que rien ne l'arrête. Sur le circuit 43, le SLAM (1,33 m) fait moins bien que l'odométrie seule (0,57 m). Sur le circuit 45 (55 m), l'erreur du SLAM reste à 2,18 m. Nous n'avons pas encore résolu ce point.</div>
 <script src="data/slam46.js"></script><script src="data/slam_resume.js"></script><script src="js/glossaire_data.js"></script><script src="js/common.js"></script>
 <script>
@@ -82,10 +83,10 @@ function dessiner(){
  ctx.clearRect(0,0,W,H);ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
  if($("#mur").checked){ctx.strokeStyle="#c8c5b8";ctx.lineWidth=1;ctx.beginPath();D.murs.forEach(function(m){ctx.moveTo(X(m[0]),Y(m[1]));ctx.lineTo(X(m[2]),Y(m[3]))});ctx.stroke()}
  ctx.drawImage(mapc,0,0);
- ligne(D.vraie,k,"#3a7d44",3);ligne(D.odo,k,"#a23b3b",2.2,[3,4]);ligne(PO(),k,"#2a6f97",2.5);
+ ligne(D.vraie,k,"#55655a",3);ligne(D.odo,k,"#7d5f5f",2.2,[3,4]);ligne(PO(),k,"#4f6b84",2.5);
  // boucles deja fermees
- D.boucles.forEach(function(b,bi){if(b[1]<=k){var p=PO()[b[0]],q=PO()[b[1]];ctx.strokeStyle=(b[1]===k)?"#d9a400":"rgba(217,164,0,.45)";ctx.lineWidth=(b[1]===k)?4:1.5;ctx.beginPath();ctx.moveTo(X(p[0]),Y(p[1]));ctx.lineTo(X(q[0]),Y(q[1]));ctx.stroke()}});
- [["vraie","#3a7d44"],["odo","#a23b3b"],["slam","#2a6f97"]].forEach(function(a){var p=(a[0]==="slam"?PO():D[a[0]])[k];ctx.fillStyle=a[1];ctx.beginPath();ctx.arc(X(p[0]),Y(p[1]),6,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.stroke()});
+ D.boucles.forEach(function(b,bi){if(b[1]<=k){var p=PO()[b[0]],q=PO()[b[1]];ctx.strokeStyle=(b[1]===k)?"#9a8a5a":"rgba(154,138,90,.45)";ctx.lineWidth=(b[1]===k)?4:1.5;ctx.beginPath();ctx.moveTo(X(p[0]),Y(p[1]));ctx.lineTo(X(q[0]),Y(q[1]));ctx.stroke()}});
+ [["vraie","#55655a"],["odo","#7d5f5f"],["slam","#4f6b84"]].forEach(function(a){var p=(a[0]==="slam"?PO():D[a[0]])[k];ctx.fillStyle=a[1];ctx.beginPath();ctx.arc(X(p[0]),Y(p[1]),6,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.stroke()});
  // echelle 2 m
  ctx.strokeStyle="#2a2a2a";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(24,H-24);ctx.lineTo(24+2*sc,H-24);ctx.stroke();ctx.fillStyle="#2a2a2a";ctx.font="18px serif";ctx.fillText("2 m",24,H-32);
  // erreur
@@ -94,8 +95,8 @@ function dessiner(){
  for(var g=0;g<=4;g++){var v=emax*g/4,y=ybot-(ybot-ytop)*g/4;cx2.strokeStyle="#e5e2d6";cx2.lineWidth=1;cx2.beginPath();cx2.moveTo(xm,y);cx2.lineTo(xM,y);cx2.stroke();cx2.fillText(fr(v,1),8,y+5)}
  cx2.fillText("erreur (m)",60,12);cx2.fillText("scan n° (un nœud tous les 30 cm environ)",xM-290,h-6);
  var xe=function(i){return xm+i/(N-1)*(xM-xm)},ye=function(e){return ybot-e/emax*(ybot-ytop)};
- D.boucles.forEach(function(b){if(b[1]<=k){cx2.strokeStyle="rgba(217,164,0,.7)";cx2.lineWidth=1.5;cx2.beginPath();cx2.moveTo(xe(b[1]),ytop);cx2.lineTo(xe(b[1]),ybot);cx2.stroke()}});
- [[D.err_odo,"#a23b3b"],[ERR(),"#2a6f97"]].forEach(function(a){cx2.beginPath();for(var i=0;i<=k;i++){var x=xe(i),y=ye(a[0][i]);i?cx2.lineTo(x,y):cx2.moveTo(x,y)}cx2.strokeStyle=a[1];cx2.lineWidth=2.5;cx2.stroke()});$("#opt").disabled=(k<N-1)||opt;
+ D.boucles.forEach(function(b){if(b[1]<=k){cx2.strokeStyle="rgba(154,138,90,.7)";cx2.lineWidth=1.5;cx2.beginPath();cx2.moveTo(xe(b[1]),ytop);cx2.lineTo(xe(b[1]),ybot);cx2.stroke()}});
+ [[D.err_odo,"#7d5f5f"],[ERR(),"#4f6b84"]].forEach(function(a){cx2.beginPath();for(var i=0;i<=k;i++){var x=xe(i),y=ye(a[0][i]);i?cx2.lineTo(x,y):cx2.moveTo(x,y)}cx2.strokeStyle=a[1];cx2.lineWidth=2.5;cx2.stroke()});$("#opt").disabled=(k<N-1)||opt;
  for(var t=0;t<N;t+=20){cx2.fillStyle="#555";cx2.fillText(t,xe(t)-8,ybot+16)}
  $("#npos").textContent="scan "+(k+1)+" / "+N;$("#pos").value=k;
  $("#lect").innerHTML="trajet "+fr(k*0.3,1)+" m<br>erreur odométrie "+fr(D.err_odo[k],2)+" m<br>erreur SLAM "+fr(ERR()[k],2)+" m"+(opt?" (graphe optimisé)":"");
@@ -114,7 +115,7 @@ var qk=/[?&]k=(\d+)/.exec(location.search);aller(qk?Math.min(N-1,+qk[1]):(reduit
 // tableau
 var R=SLAM_RESUME,t="<tr><th>Circuit</th><th class='n'>Longueur (m)</th><th class='n'>Erreur SLAM (m)</th><th class='n'>Erreur odométrie (m)</th><th>Verdict</th></tr>";
 R.forEach(function(r){var ok=r.err_moy_m<r.err_odo_moy_m;t+="<tr><td>"+r.circuit+"</td><td class='n'>"+fr(r.longueur_m,1)+"</td><td class='n'>"+fr(r.err_moy_m,2)+"</td><td class='n'>"+fr(r.err_odo_moy_m,2)+"</td><td>"+(ok?"SLAM meilleur":"<strong style='color:var(--ko)'>odométrie meilleure</strong>")+"</td></tr>"});
-t+="<tr><td>106 (temps réel)</td><td class='n'>-</td><td class='n'>0,36</td><td class='n'>0,95</td><td>SLAM meilleur</td></tr>";$("#tab").innerHTML=t;
+t+="<tr><td>106 (en direct, simulateur)</td><td class='n'>-</td><td class='n'>0,36</td><td class='n'>0,95</td><td>SLAM meilleur</td></tr>";$("#tab").innerHTML=t;
 // barres
 (function(){var s=$("#bars"),rows=R.map(function(r){return [""+r.circuit,r.err_moy_m,r.err_odo_moy_m]});rows.push(["106",0.36,0.95]);
  var x0=50,y1=250,y0=20,m=3.0,bw=22,gap=40;

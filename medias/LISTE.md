@@ -23,15 +23,21 @@ Tous produits par `site/outils/slam_site.m` (lancé avec `matlab -batch`), qui r
 | `matlab_nuage_scan_46.png` | Un scan lidar (280 points, ±140°) vu de dessus, avec la voiture et la position du lidar | `exportgraphics`, 300 dpi |
 | `matlab_slam_construction_46.mp4` | La carte se construit scan après scan (poses avant optimisation), puis recalage final par le graphe de poses | `VideoWriter` MPEG-4, 1280 × 720, 12 images/s |
 
-## Webots R2025a (piste officielle, pilote hybride)
+## Webots R2025a (circuits aléatoires de ia/trackgen.py, pilote hybride)
 
-Monde : `worlds/capture_site.wbt`, créé par `site/outils/creer_monde_capture.py` à partir de `worlds/Piste_CoVAPSy_2025a.wbt` (non modifié) : les trois voitures d'origine sont retirées, trois voitures `TT02_2025a` y sont ajoutées avec le contrôleur `ia_seule` (inchangé, pilote hybride, poids `ia/candidats/webots_rapide_meilleur.npz`) et un superviseur externe `capture_webots.py` qui filme. Le circuit officiel est fourni à `ia_seule` sous la forme `site/outils/circuit_officiel.npz` (créé par `piste_officielle_npz.py` à partir de `ia/track.py`). Lancement : `site/outils/lancer_capture_webots.ps1`.
+Les trois circuits sont ceux de l'entraînement : le circuit numéro c a pour graine 900000 + c et pour difficulté arrondie(0,3 + 0,7 × frac(0,6180339 × c)), comme dans `controllers/ia_pilote/ia_pilote.py` (`circuit_params`). Ils sont recentrés avec `centered()` et leurs murs construits avec `wall_nodes_leger()` de `ia/export_wbt.py`.
+
+Monde temporaire : `worlds/capture_circuit.wbt`, créé puis supprimé après chaque enregistrement (`site/outils/creer_monde_circuit.py <c>`). Il contient trois voitures `TT02_leger` en grille de départ (règle de `Circuit.grid_pose`, 0,7 m entre voitures), le contrôleur `ia_seule` inchangé en mode déterministe avec les poids `ia/candidats/webots_rapide_meilleur.npz`, et un superviseur externe (`site/outils/capture_webots.py`) qui filme. Lancement : `site/outils/lancer_capture_webots.ps1 <nom> 30`. Chaque circuit mesure au moins 21 m (7 m par voiture).
+
+| Circuit c | Graine | Difficulté | Voie | Tour | Obstacles |
+|---|---|---|---|---|---|
+| 0 | 900000 | 0,30 | 1,16 m | 23,1 m | 0 |
+| 67 | 900067 | 0,59 | 1,31 m | 33,8 m | 2 |
+| 144 | 900144 | 1,00 | 0,82 m | 30,5 m | 1 |
 
 | Fichier | Ce qu'il montre | Production |
 |---|---|---|
-| `webots_dessus.mp4` | Trois voitures sur la piste officielle, vue de dessus, 40 s, 960 × 720 | `movieStartRecording` (Supervisor), partie « dessus » de `capture_webots.py` |
-| `webots_dessus_depart.jpg`, `webots_dessus_milieu.jpg`, `webots_dessus_fin.jpg` | Même scène à 1 s, 16 s et 41 s | `exportImage` |
-| `webots_suiveuse.mp4` | Vue suiveuse derrière la voiture orange, 30 s, 960 × 540 | `movieStartRecording`, caméra repositionnée à chaque pas derrière `IA_0` |
-| `webots_suiveuse_depart.jpg`, `webots_suiveuse_milieu.jpg`, `webots_suiveuse_fin.jpg` | Même scène à 1 s, 13 s et 31 s | `exportImage` |
+| `webots_circuit_d03.mp4`, `webots_circuit_d06.mp4`, `webots_circuit_d10.mp4` | Trois voitures vues de dessus, 30 s, 960 × 720 (3,8 ; 3,5 ; 5,3 Mo) | `movieStartRecording` (Supervisor), mode temps réel |
+| `webots_circuit_d03.jpg`, `webots_circuit_d06.jpg`, `webots_circuit_d10.jpg` | Capture à 10 s, vue de dessus, 960 × 720 | `exportImage`, qualité 95 |
 
-Limites : la voiture est replacée à son point de départ par `ia_seule` en cas de retournement, de blocage de 8 s ou de contresens ; ce n'est pas un tour complet sans accroc. Les voitures ne sont pas chronométrées : ces médias montrent la conduite, pas une mesure.
+Limite : ce sont des extraits de 30 s, pas des tours chronométrés. Le contrôleur `ia_seule` peut replacer une voiture à son départ en cas de retournement, de blocage de 8 s ou de contresens ; je n'ai pas vérifié si cela s'est produit dans ces extraits.

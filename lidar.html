@@ -21,7 +21,7 @@
 <div class="zone-svg"><svg id="vue" viewBox="0 0 640 640" width="100%" role="img" aria-label="Voiture vue de dessus avec ses 57 faisceaux lidar, le secteur aveugle arrière et le cercle de distance d'arrêt"></svg></div>
 <div>
 <p class="val" id="calc" aria-live="polite"></p>
-<p class="leg"><span class="p" style="background:var(--acq)"></span>point mesuré (faisceau)<br><span class="p" style="background:#d9a400"></span>le plus proche de son secteur<br><span class="p" style="background:#cfcfc4"></span>aucun obstacle avant 5 m (valeur plafonnée)<br>cercle rouge : distance d'arrêt</p>
+<p class="leg"><span class="p" style="background:var(--acq)"></span>point mesuré (faisceau)<br><span class="p" style="background:#9a8a5a"></span>le plus proche de son secteur<br><span class="p" style="background:#cfcfc4"></span>aucun obstacle avant 5 m (valeur plafonnée)<br>cercle rouge : distance d'arrêt</p>
 <div class="note" id="lec"></div>
 </div></div>
 <figure><figcaption>Vue de dessus, l'avant de la voiture est en haut, les anneaux sont gradués tous les mètres. Le secteur hachuré à l'arrière est masqué par la carrosserie. Faites varier la vitesse : à 3 m/s la distance d'arrêt dépasse 2 m, soit près de la moitié de la portée utile.
@@ -53,14 +53,14 @@ function dessiner(){
  var ray=$("#rayons").checked;
  for(var k=0;k<57;k++){var p=P(s[k],TH[k]),o=P(0,0);if(ray)el("line",{x1:o[0],y1:o[1],x2:p[0],y2:p[1],stroke:"#bcd3e2","stroke-width":1},svg)}
  for(var k=0;k<57;k++){var p=P(s[k],TH[k]),plaf=s[k]>=4.999;el("circle",{cx:p[0],cy:p[1],r:3,fill:plaf?"#cfcfc4":"var(--acq)"},svg)}
- cible.forEach(function(c){if(c.k<0)return;var p=P(c.d,TH[c.k]);if(c.d>=4.999)return;el("circle",{cx:p[0],cy:p[1],r:6,fill:"#d9a400",stroke:"#7a5c00"},svg);var t=el("text",{x:p[0]+8,y:p[1]-6,"font-size":13,"class":"v"},svg);t.textContent=fr(c.d,2)+" m"});
+ cible.forEach(function(c){if(c.k<0)return;var p=P(c.d,TH[c.k]);if(c.d>=4.999)return;el("circle",{cx:p[0],cy:p[1],r:6,fill:"#9a8a5a",stroke:"#5c5236"},svg);var t=el("text",{x:p[0]+8,y:p[1]-6,"font-size":13,"class":"v"},svg);t.textContent=fr(c.d,2)+" m"});
  // voiture 0,40 x 0,19 m, centre en (CX, CY)
  el("rect",{x:CX-0.095*S,y:CY-0.2*S,width:0.19*S,height:0.4*S,fill:"#fff",stroke:"#2a2a2a","stroke-width":2,rx:3},svg);
  el("circle",{cx:CX,cy:CY-LX*S,r:5,fill:"var(--acq)",stroke:"#fff"},svg);
  var cx2=el("text",{x:CX-52,y:CY-LX*S+14,"font-size":12,fill:"var(--acq)"},svg);cx2.textContent="lidar";
  // distance d'arret
  var dd=v*v/(2*A)+v*T;
- el("circle",{cx:CX,cy:CY-LX*S,r:Math.min(dd,6)*S,fill:"rgba(162,59,59,.07)",stroke:"var(--act)","stroke-width":2.5},svg);
+ el("circle",{cx:CX,cy:CY-LX*S,r:Math.min(dd,6)*S,fill:"rgba(125,95,95,.07)",stroke:"var(--act)","stroke-width":2.5},svg);
  var lab=el("text",{x:CX+Math.min(dd,6)*S*0.72+4,y:CY-LX*S+Math.min(dd,6)*S*0.72+14,"font-size":14,fill:"var(--act)","class":"v"},svg);lab.textContent="d = "+fr(dd,2)+" m";
  // annotations
  var an=el("text",{x:CX,y:CY-LX*S+4.3*S,"font-size":14,"text-anchor":"middle","font-style":"italic",fill:"#555"},svg);an.textContent="secteur aveugle (carrosserie vers ±150°)";

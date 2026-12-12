@@ -12,7 +12,7 @@
 <body><main>
 <p class="ac">AC31.03 &middot; conception de la décision</p>
 <h1>Le réseau de neurones qui corrige Follow The Gap</h1>
-<div class="voir"><strong class="t">Ce qu'on va voir</strong><p>Un réseau de neurones est une grosse formule dont les coefficients ont été réglés par essais et erreurs, jusqu'à ce qu'elle donne de bonnes réponses. Le nôtre reçoit ce que voit la voiture et propose une petite correction à la décision de l'algorithme de base. Pour le régler, nous avons procédé comme pour dresser un chien : on récompense ce qui marche (avancer) et on pénalise ce qui ne marche pas (toucher un mur), des millions de fois, en simulation. La page montre le calcul du réseau, la boucle d'apprentissage et la courbe réelle de progrès.</p></div>
+<div class="voir"><strong class="t">Ce qu'on va voir</strong><p>Un réseau de neurones est une grosse formule dont les coefficients ont été réglés par essais et erreurs, jusqu'à ce qu'elle donne de bonnes réponses. Le nôtre reçoit ce que voit la voiture et propose une petite correction à la décision de l'algorithme de base. Pour le régler, nous avons procédé comme pour dresser un chien : on récompense ce qui marche (avancer) et on pénalise ce qui ne marche pas (toucher un mur), des millions de fois, en simulation. La page montre le calcul du réseau, la boucle d'apprentissage et la courbe de progrès mesurée.</p></div>
 <div class="texte">
 <p>Un réseau entraîné seul met longtemps à apprendre à ne pas toucher les murs. Nous avons donc gardé Follow The Gap, qui sait déjà conduire prudemment, et nous avons entraîné un réseau à <strong>corriger</strong> sa commande. Le réseau reçoit 119 nombres, passe par deux couches de 128 neurones et sort deux nombres entre −1 et 1 : une correction de braquage et une correction de vitesse.</p>
 </div>
@@ -48,7 +48,7 @@
 <figure><figcaption>La boucle tourne en quatre temps. Dans l'entraînement réel, une voiture Webots ne s'arrête pas pendant que le réseau apprend : un programme séparé (<code>apprenant.py</code>) met à jour les poids et les renvoie aux voitures toutes les 20 s.
 <span class="src">Source : ia/sac_leger.py, ia/apprenant.py, notes techniques du dossier ia (score d'un essai, période de publication des poids).</span></figcaption></figure>
 
-<h2>4. La courbe d'apprentissage réelle</h2>
+<h2>4. La courbe d'apprentissage mesurée</h2>
 <div class="texte"><p>Chaque circuit d'entraînement dure 240 s simulées et plusieurs voitures le parcourent. Les courbes montrent, pour chaque circuit, la moyenne sur les voitures des mètres parcourus et du nombre de contacts. Les circuits changent de difficulté d'un circuit à l'autre, ce qui explique les creux isolés.</p></div>
 <div class="zone-svg"><svg id="courbe" viewBox="0 0 900 470" width="100%" style="min-width:640px" role="img" aria-label="Mètres parcourus et contacts par circuit pendant l'entraînement Webots"></svg></div>
 <div class="val" id="lecture" aria-live="polite">Passez la souris (ou touchez) sur la courbe pour lire un circuit.</div>
@@ -69,8 +69,8 @@ function avant(o){
  return {z0:z0,z1:z1,mu:mu,a:[Math.tanh(mu[0]),Math.tanh(mu[1])]};
 }
 var etat=0,tm=null,cur,obs,scn;
-function colDiv(v){var a=Math.min(1,Math.abs(v));return v<0?"rgba(42,111,151,"+(0.12+0.88*a)+")":"rgba(181,101,29,"+(0.12+0.88*a)+")"}
-function colRelu(v,m){var a=m>0?Math.min(1,v/m):0;return "rgba(181,101,29,"+(0.06+0.94*a)+")"}
+function colDiv(v){var a=Math.min(1,Math.abs(v));return v<0?"rgba(79,107,132,"+(0.12+0.88*a)+")":"rgba(79,107,132,"+(0.12+0.88*a)+")"}
+function colRelu(v,m){var a=m>0?Math.min(1,v/m):0;return "rgba(79,107,132,"+(0.06+0.94*a)+")"}
 var svg=$("#net"),cells={in:[],l1:[],l2:[]};
 function construire(){
  svg.innerHTML="";cells={in:[],l1:[],l2:[]};
@@ -107,7 +107,7 @@ function colorier(){
  for(var j=0;j<2;j++){var o=cells.out[j];if(etat>=4){var a=cur.a[j];o.bar.setAttribute("x",a>=0?930:930+50*a);o.bar.setAttribute("width",Math.abs(a)*50);o.txt.textContent=(a>=0?"+":"−")+fr(Math.abs(a),2)}else{o.bar.setAttribute("width",0);o.txt.textContent=""}}
  var gl=$("#g-lines");gl.innerHTML="";
  if(etat>=4){for(var j=0;j<2;j++){var c=cur.z1.map(function(z,i){return [i,z*WM[i][j]]}).sort(function(a,b){return Math.abs(b[1])-Math.abs(a[1])}).slice(0,6);
-   c.forEach(function(p){var i=p[0],x=590+(i%16)*15+14,y=36+Math.floor(i/16)*15+7;el("line",{x1:x,y1:y,x2:880,y2:67+j*110,stroke:p[1]>=0?"rgba(162,59,59,.45)":"rgba(42,111,151,.45)","stroke-width":1.2},gl)})}}
+   c.forEach(function(p){var i=p[0],x=590+(i%16)*15+14,y=36+Math.floor(i/16)*15+7;el("line",{x1:x,y1:y,x2:880,y2:67+j*110,stroke:p[1]>=0?"rgba(125,95,95,.45)":"rgba(79,107,132,.45)","stroke-width":1.2},gl)})}}
  var n1=cur.z0.filter(function(x){return x>0}).length,n2=cur.z1.filter(function(x){return x>0}).length;
  $("#stat").textContent=etat>=3?"Neurones actifs (> 0) dans cette situation : "+n1+" sur 128 en couche 1, "+n2+" sur 128 en couche 2.":"";
  $("#pas").disabled=etat>=4;

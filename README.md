@@ -5,6 +5,7 @@ Pages en HTML, SVG et JavaScript, sans framework ni étape de build. Elles s'ouv
 | Page | Contenu |
 |---|---|
 | `index.html` | sommaire par AC |
+| `circuits.html` | fabrication des circuits d'entraînement (ia/trackgen.py), pas à pas, avec vidéos Webots |
 | `cahier-des-charges.html` | exigences E1 à E9, fonctions, familles de tests, gabarit |
 | `risques.html` | matrice, registre R1 à R10, frise du dérisquage, grand test |
 | `lidar.html` | 57 faisceaux, secteur aveugle, distance d'arrêt |
@@ -13,6 +14,6 @@ Pages en HTML, SVG et JavaScript, sans framework ni étape de build. Elles s'ouv
 | `slam.html` | construction de la carte, erreurs, limites |
 | `medias.html` | vidéos et captures |
 
-Les données viennent du projet : `data/*.js` est produit par `outils/export_donnees.py`, `outils/export_scenarios.py` et `outils/export_slam.py` (voir l'en-tête de chaque script). Les notes de risques sont dans `data/risques.json`. Les médias et leur provenance sont décrits dans `medias/LISTE.md`.
+Les données viennent du projet : `data/*.js` est produit par `outils/export_donnees.py`, `outils/export_scenarios.py`, `outils/export_slam.py` et `outils/export_circuits.py` (voir l'en-tête de chaque script). Les notes de risques sont dans `data/risques.json`. Les médias et leur provenance sont décrits dans `medias/LISTE.md`.
 
 Contrôle d'une page sans affichage : `sh outils/verifier_page.sh reseau.html` (Edge en mode headless, affiche les erreurs de la console).

@@ -1,6 +1,6 @@
 // bandeau de navigation commun et utilitaires (aucune dependance)
 (function(){
-  var pages=[["index.html","Sommaire"],["cahier-des-charges.html","Cahier des charges"],["risques.html","Risques"],["lidar.html","Lidar"],["follow-the-gap.html","Follow The Gap"],["reseau.html","Réseau"],["slam.html","SLAM"],["medias.html","Médias"],["glossaire.html","Glossaire"]];
+  var pages=[["index.html","Sommaire"],["circuits.html","Circuits"],["cahier-des-charges.html","Cahier des charges"],["risques.html","Risques"],["lidar.html","Lidar"],["follow-the-gap.html","Follow The Gap"],["reseau.html","Réseau"],["slam.html","SLAM"],["medias.html","Médias"],["glossaire.html","Glossaire"]];
   var cur=location.pathname.split("/").pop()||"index.html";
   var h=document.createElement("header");h.className="bandeau";
   var n=document.createElement("nav");n.setAttribute("aria-label","Pages du site");
