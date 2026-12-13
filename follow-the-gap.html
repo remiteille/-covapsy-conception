@@ -9,7 +9,6 @@
 <body><main>
 <p class="ac">AC31.03 &middot; conception de la décision</p>
 <h1>Follow The Gap, pas à pas</h1>
-<div class="voir"><strong class="t">Ce qu'on va voir</strong><p>C'est la méthode d'un piéton dans une foule : on regarde où il y a le plus de place devant soi, et on y va, en se tenant un peu à l'écart de ceux qu'on frôle. La voiture fait la même chose avec les distances du lidar : elle repère la direction la plus dégagée, tourne les roues vers elle et règle sa vitesse selon la place disponible. Utilisez les boutons pour suivre les cinq étapes sur une situation de conduite simulée.</p></div>
 <div class="texte">
 <p>Follow The Gap est l'algorithme de base du pilote. Il n'apprend rien : à partir des 57 distances du lidar, il choisit une direction et une vitesse en cinq étapes. Ma version (<code>ia/ftg.py</code>) gonfle chaque obstacle d'un rayon égal à la demi-largeur de la voiture plus une marge, puis vise le faisceau qui va le plus loin. Le calcul de cette page est écrit en JavaScript avec les mêmes formules et les mêmes paramètres que le fichier Python.</p>
 </div>

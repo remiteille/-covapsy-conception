@@ -51,8 +51,6 @@ footer{max-width:1000px;margin:0 auto;padding:1rem;border-top:1px solid var(--fi
 .g{border-bottom:1px dotted #6a6a64;cursor:help;position:relative}
 .g::after{content:attr(data-def);position:absolute;left:0;top:1.5em;z-index:20;width:19rem;max-width:80vw;background:#2a2a2a;color:#fff;font:400 .88rem/1.4 var(--texte);padding:.45rem .6rem;border-radius:3px;opacity:0;visibility:hidden;transition:opacity .15s;pointer-events:none;text-align:left}
 .g:hover::after,.g:focus::after{opacity:1;visibility:visible}
-.voir{background:#fff;border:1px solid var(--filet);border-left:4px solid #4f6b84;padding:.6rem 1rem;margin:1rem 0;max-width:720px}
-.voir strong.t{display:block;font-size:.85rem;font-family:var(--mono);font-weight:400;color:var(--gris);margin-bottom:.2rem}
 details.plus{margin:1.2rem 0;border:1px solid var(--filet);background:#fff;max-width:900px}
 details.plus>summary{cursor:pointer;padding:.5rem .9rem;font-weight:600;background:var(--fond2)}
 details.plus>summary:focus-visible{outline:3px solid #4f6b84}

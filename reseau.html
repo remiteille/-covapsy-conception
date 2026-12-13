@@ -12,7 +12,6 @@
 <body><main>
 <p class="ac">AC31.03 &middot; conception de la décision</p>
 <h1>Le réseau de neurones qui corrige Follow The Gap</h1>
-<div class="voir"><strong class="t">Ce qu'on va voir</strong><p>Un réseau de neurones est une grosse formule dont les coefficients ont été réglés par essais et erreurs, jusqu'à ce qu'elle donne de bonnes réponses. Le mien reçoit ce que voit la voiture et propose une petite correction à la décision de l'algorithme de base. Pour le régler, j'ai procédé comme pour dresser un chien : on récompense ce qui marche (avancer) et on pénalise ce qui ne marche pas (toucher un mur), des millions de fois, en simulation. La page montre le calcul du réseau, la boucle d'apprentissage et la courbe de progrès mesurée.</p></div>
 <div class="texte">
 <p>Un réseau entraîné seul met longtemps à apprendre à ne pas toucher les murs. J'ai donc gardé Follow The Gap, qui sait déjà conduire prudemment, et j'ai entraîné un réseau à <strong>corriger</strong> sa commande. Le réseau reçoit 119 nombres, passe par deux couches de 128 neurones et sort deux nombres entre −1 et 1 : une correction de braquage et une correction de vitesse.</p>
 </div>

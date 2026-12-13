@@ -10,7 +10,6 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--filet);disp
 <body><main>
 <p class="ac">AC31.03 &middot; conception de la localisation</p>
 <h1>SLAM : construire la carte pendant que la voiture roule</h1>
-<div class="voir"><strong class="t">Ce qu'on va voir</strong><p>Imaginez dessiner le plan d'une maison en la visitant dans le noir avec une lampe torche, en comptant vos pas. Au bout d'un moment, vos pas comptés vous ont un peu égaré et le plan est de travers. Dès que vous reconnaissez une pièce déjà visitée, vous corrigez tout le plan d'un coup. C'est le SLAM. Ici, la voiture fait deux tours de piste et la carte se construit à chaque mesure du lidar.</p></div>
 <div class="note aveu"><strong>Ceci est un test.</strong> Les scans et l'odométrie de cette page sont fabriqués à partir de ce que fait la voiture dans le simulateur Webots ; la voiture réelle n'a pas encore été livrée et aucune mesure n'a été faite dessus. Je ne garderai la cartographie dans le projet que si l'essai sur la vraie voiture est convaincant.</div>
 <div class="texte">
 <p>Le SLAM (cartographie et localisation simultanées) sert à savoir où se trouve la voiture et à dessiner les murs vus par le lidar. Seule, l'odométrie (tours de roue et cap de la centrale inertielle) dérive : l'erreur de position grandit à chaque mètre. Le SLAM recale chaque scan sur le précédent, note les endroits déjà vus, puis corrige toute la trajectoire d'un coup en optimisant un graphe de poses.</p>

@@ -7,7 +7,6 @@
 <body><main>
 <p class="ac">AC31.03 &middot; conception de la perception</p>
 <h1>Lidar : 57 faisceaux autour de la voiture</h1>
-<div class="voir"><strong class="t">Ce qu'on va voir</strong><p>Le lidar est comme un phare qui tourne : il envoie de la lumière invisible dans toutes les directions et mesure le temps qu'elle met à revenir. Plus le retour est long, plus le mur est loin. C'est le seul « œil » de la voiture. La page montre ce qu'il voit, et pourquoi la vitesse est limitée : à grande vitesse, la voiture ne peut plus s'arrêter avant le premier obstacle qu'elle aperçoit.</p></div>
 <div class="texte">
 <p>Le lidar mesure 360° mais je n'en garde que <strong>57 valeurs</strong> : un faisceau tous les 5°, de −140° (droite) à +140° (gauche). Au-delà de ±150°, le lidar voit la carrosserie de la voiture elle-même. Chaque distance est plafonnée à 5 m. Pour décider, les algorithmes regardent le point le plus proche dans chaque secteur et la distance d'arrêt, qui augmente avec le carré de la vitesse.</p>
 </div>
